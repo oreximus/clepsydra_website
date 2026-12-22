@@ -48,14 +48,14 @@ const links = [
   {
     title: "WhatsApp Chat",
     description: "Quick chat for immediate assistance",
-    url: "http://wa.me/919474448909",
+    url: "http://wa.me/919479946909",
     icon: MessageCircle,
     external: true,
   },
   {
     title: "Call Us",
-    description: "+91 9474448909",
-    url: "tel:+919474448909",
+    description: "+91 9479946909",
+    url: "tel:+919479946909",
     icon: Phone,
     external: true,
   },

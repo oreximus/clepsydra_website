@@ -654,8 +654,8 @@ export default function LandingPageClient() {
                         </div>
                         <div>
                           <p className="font-heading text-sm font-medium text-brand-navy-deep">Phone</p>
-                          <Link href="tel:+919474448909" className="font-body text-muted-foreground hover:text-brand-navy transition-colors text-sm">
-                            +91 9474448909
+                          <Link href="tel:+919479946909" className="font-body text-muted-foreground hover:text-brand-navy transition-colors text-sm">
+                            +91 9479946909
                           </Link>
                         </div>
                       </div>
@@ -668,7 +668,7 @@ export default function LandingPageClient() {
                         </div>
                         <div>
                           <p className="font-heading text-sm font-medium text-brand-navy-deep">WhatsApp</p>
-                          <Link href="http://wa.me/919474448909" className="font-body text-muted-foreground hover:text-brand-navy transition-colors text-sm">
+                          <Link href="http://wa.me/919479946909" className="font-body text-muted-foreground hover:text-brand-navy transition-colors text-sm">
                             Chat with us
                           </Link>
                         </div>

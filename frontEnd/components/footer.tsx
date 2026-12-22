@@ -220,7 +220,7 @@ export function Footer() {
               <ul className="space-y-4">
                 <li>
                   <a
-                    href="tel:+919474448909"
+                    href="tel:+919479946909"
                     className="flex items-start gap-3 font-body text-sm text-white/70 hover:text-white transition-colors duration-200 max-md:justify-center max-md:text-center"
                   >
                     <span
@@ -231,7 +231,7 @@ export function Footer() {
                     >
                       <PhoneCall size={15} className="text-brand-sky" />
                     </span>
-                    <span className="pt-0.5">+91 9474448909</span>
+                    <span className="pt-0.5">+91 9479946909</span>
                   </a>
                 </li>
                 <li>
@@ -254,7 +254,7 @@ export function Footer() {
                 </li>
                 <li>
                   <a
-                    href="http://wa.me/919474448909"
+                    href="http://wa.me/919479946909"
                     className="flex items-start gap-3 font-body text-sm text-white/70 hover:text-white transition-colors duration-200 max-md:justify-center"
                   >
                     <span
