@@ -92,8 +92,8 @@ export default function TermsPage() {
             </h2>
             <p className="text-[#374151] leading-relaxed mb-4">
               For questions about these terms, contact us at{" "}
-              <a href="mailto:clepsydratechnologies@gmail.com" className="text-brand-blue hover:underline">
-                clepsydratechnologies@gmail.com
+              <a href="mailto:contact@clepsydratechnologies.com" className="text-brand-blue hover:underline">
+                contact@clepsydratechnologies.com
               </a>.
             </p>
           </div>

@@ -101,8 +101,8 @@ export default function PrivacyPage() {
             </h2>
             <p className="text-[#374151] leading-relaxed mb-4">
               If you have any questions about this Privacy Policy, please contact us at{" "}
-              <a href="mailto:clepsydratechnologies@gmail.com" className="text-brand-blue hover:underline">
-                clepsydratechnologies@gmail.com
+              <a href="mailto:contact@clepsydratechnologies.com" className="text-brand-blue hover:underline">
+                contact@clepsydratechnologies.com
               </a>.
             </p>
           </div>

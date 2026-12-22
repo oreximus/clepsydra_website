@@ -236,7 +236,7 @@ export function Footer() {
                 </li>
                 <li>
                   <a
-                    href="mailto:clepsydratechnologies@gmail.com"
+                    href="mailto:contact@clepsydratechnologies.com"
                     className="flex items-start gap-3 font-body text-sm text-white/70 hover:text-white transition-colors duration-200 max-md:justify-center"
                   >
                     <span
@@ -248,7 +248,7 @@ export function Footer() {
                       <Mail size={15} className="text-brand-sky" />
                     </span>
                     <span className="pt-0.5 break-all">
-                      clepsydratechnologies@gmail.com
+                      contact@clepsydratechnologies.com
                     </span>
                   </a>
                 </li>

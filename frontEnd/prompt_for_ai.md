@@ -37,7 +37,7 @@ Use this logo image as the primary brand mark: `/images/logo-icon-transparent.pn
 
 ## Contact Info
 
-- **Email:** clepsydratechnologies@gmail.com
+- **Email:** contact@clepsydratechnologies.com
 - **Phone:** +91 9479946909
 - **WhatsApp:** http://wa.me/919479946909
 - **Project Proposal Form:** https://forms.gle/W1u3XJPJXBXhQVR78

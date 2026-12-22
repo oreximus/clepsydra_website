@@ -18,7 +18,7 @@ export function OrganizationJsonLd() {
     contactPoint: {
       "@type": "ContactPoint",
       telephone: "+91-9479946909",
-      email: "clepsydratechnologies@gmail.com",
+      email: "contact@clepsydratechnologies.com",
       contactType: "customer service",
     },
     sameAs: [

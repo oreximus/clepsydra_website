@@ -61,8 +61,8 @@ const links = [
   },
   {
     title: "Email Us",
-    description: "clepsydratechnologies@gmail.com",
-    url: "mailto:clepsydratechnologies@gmail.com",
+    description: "contact@clepsydratechnologies.com",
+    url: "mailto:contact@clepsydratechnologies.com",
     icon: Mail,
     external: true,
   },

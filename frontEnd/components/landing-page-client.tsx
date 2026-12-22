@@ -640,8 +640,8 @@ export default function LandingPageClient() {
                         </div>
                         <div>
                           <p className="font-heading text-sm font-medium text-brand-navy-deep">Email</p>
-                          <Link href="mailto:clepsydratechnologies@gmail.com" className="font-body text-muted-foreground hover:text-brand-navy transition-colors text-sm">
-                            clepsydratechnologies@gmail.com
+                          <Link href="mailto:contact@clepsydratechnologies.com" className="font-body text-muted-foreground hover:text-brand-navy transition-colors text-sm">
+                            contact@clepsydratechnologies.com
                           </Link>
                         </div>
                       </div>

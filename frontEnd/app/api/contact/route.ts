@@ -67,6 +67,7 @@ export async function POST(request: NextRequest) {
     const customerEmailOptions = {
       from: process.env.GMAIL_USER,
       to: email,
+      replyTo: "contact@clepsydratechnologies.com",
       subject: "Thank you for contacting Clepsydra Technologies",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -87,7 +88,7 @@ export async function POST(request: NextRequest) {
             <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
               <h3 style="color: #007bff; margin-top: 0;">Quick Links</h3>
               <p><strong>Website:</strong> <a href="https://clepsydratechnologies.com" style="color: #007bff;">clepsydratechnologies.com</a></p>
-              <p><strong>Email:</strong> clepsydratechnologies@gmail.com</p>
+              <p><strong>Email:</strong> contact@clepsydratechnologies.com</p>
               <p><strong>Phone:</strong> +91 9479946909</p>
               <p><strong>WhatsApp:</strong> <a href="http://wa.me/919479946909" style="color: #007bff;">Chat with us</a></p>
             </div>
