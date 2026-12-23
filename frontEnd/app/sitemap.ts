@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllPublishedPosts } from "@/lib/db";
+import { portfolioCaseStudies } from "@/lib/portfolio-case-studies";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://clepsydratechnologies.com";
@@ -48,6 +49,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.4,
     },
   ];
+
+  staticPages.push(...portfolioCaseStudies.map(({ slug }) => ({
+    url: `${baseUrl}/portfolio/${slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.75,
+  })));
 
   try {
     const posts = await getAllPublishedPosts();

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/navbar";
+import { portfolioCaseStudies } from "@/lib/portfolio-case-studies";
 import Image from "next/image";
 import { LiveFrame, LivePreviewModal } from "@/components/live-preview-modal";
 
@@ -303,6 +304,7 @@ function PreviewFrame({ project }: { project: LiveProject }) {
 function LiveProjectDetail({ project, index }: { project: LiveProject; index: number }) {
   const isReversed = index % 2 === 1;
   const [previewOpen, setPreviewOpen] = useState(false);
+  const caseStudy = portfolioCaseStudies.find(({ name }) => name === project.title);
 
   return (
     <motion.div
@@ -410,6 +412,11 @@ function LiveProjectDetail({ project, index }: { project: LiveProject; index: nu
         </div>
 
         <div className="flex flex-wrap gap-3">
+          {caseStudy && (
+            <Button asChild className="rounded-button bg-brand-gradient text-white font-heading font-semibold hover:brightness-110">
+              <Link href={`/portfolio/${caseStudy.slug}`}>Read Case Study <ChevronRight className="ml-1 size-4" /></Link>
+            </Button>
+          )}
           <Button
             variant="outline"
             onClick={() => setPreviewOpen(true)}
