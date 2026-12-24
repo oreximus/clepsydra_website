@@ -560,6 +560,35 @@ export default function PortfolioPageClient() {
           </div>
         </section>
 
+        <section aria-labelledby="bug-fix-service" className="border-b border-[#E5EAF4] bg-surface-off py-12 md:py-16">
+          <div className="mx-auto grid max-w-7xl items-center gap-8 px-6 md:grid-cols-2 lg:gap-14 lg:px-8">
+            <div>
+              <h2 id="bug-fix-service" className="font-heading text-3xl font-bold text-brand-navy-deep md:text-4xl">
+                React and Next.js bug fixes
+              </h2>
+              <p className="mt-4 max-w-lg font-body text-lg text-muted-foreground">
+                Get one reproducible issue diagnosed and fixed. You receive the code change, notes on what we tested, and steps to verify the fix.
+              </p>
+              <Button asChild className="mt-6 rounded-button bg-brand-gradient font-heading font-semibold text-white shadow-brand-md hover:brightness-110">
+                <a href="https://www.upwork.com/services/product/development-it-a-react-or-next-js-bug-diagnosed-fixed-and-tested-2135568170281252235">
+                  View the service on Upwork <ChevronRight className="ml-1 size-4" />
+                </a>
+              </Button>
+            </div>
+            <video
+              aria-label="Overview of the React and Next.js bug-fix service"
+              className="aspect-video w-full rounded-xl bg-brand-navy-deep shadow-brand-md"
+              controls
+              playsInline
+              preload="none"
+              poster="/media/portfolio/react-nextjs-service.webp"
+            >
+              <source src="/media/portfolio/react-nextjs-service.mp4" type="video/mp4" />
+              <a href="/media/portfolio/react-nextjs-service.mp4">Download the service overview video</a>
+            </video>
+          </div>
+        </section>
+
         {/* Live Projects */}
         <section className="py-16 md:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
