@@ -1,6 +1,15 @@
 import { type NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
+function escapeHtml(value: unknown) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function POST(request: NextRequest) {
   try {
     const { name, email, phone, subject, message } = await request.json();
@@ -21,6 +30,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safePhone = escapeHtml(phone || "Not provided");
+    const safeSubject = escapeHtml(subject);
+    const safeMessage = escapeHtml(message);
+    const mailSubject = String(subject).replace(/[\r\n]+/g, " ").slice(0, 200);
+
     // Create transporter using Gmail with App Password
     const transporter = nodemailer.createTransport({
       service: "gmail",
@@ -34,7 +50,7 @@ export async function POST(request: NextRequest) {
     const businessEmailOptions = {
       from: process.env.GMAIL_USER,
       to: "clepsydratechnologies@gmail.com",
-      subject: `New Contact Form Submission: ${subject}`,
+      subject: `New Contact Form Submission: ${mailSubject}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px;">
@@ -43,15 +59,15 @@ export async function POST(request: NextRequest) {
           
           <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #007bff; margin-top: 0;">Contact Details</h3>
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Email:</strong> ${email}</p>
-            <p><strong>Phone:</strong> ${phone || "Not provided"}</p>
-            <p><strong>Subject:</strong> ${subject}</p>
+            <p><strong>Name:</strong> ${safeName}</p>
+            <p><strong>Email:</strong> ${safeEmail}</p>
+            <p><strong>Phone:</strong> ${safePhone}</p>
+            <p><strong>Subject:</strong> ${safeSubject}</p>
           </div>
           
           <div style="background-color: #ffffff; padding: 20px; border: 1px solid #dee2e6; border-radius: 8px;">
             <h3 style="color: #007bff; margin-top: 0;">Message</h3>
-            <p style="line-height: 1.6; white-space: pre-wrap;">${message}</p>
+            <p style="line-height: 1.6; white-space: pre-wrap;">${safeMessage}</p>
           </div>
           
           <div style="margin-top: 20px; padding: 15px; background-color: #e9ecef; border-radius: 8px;">
@@ -79,9 +95,9 @@ export async function POST(request: NextRequest) {
           <div style="padding: 30px; background-color: #ffffff; border: 1px solid #dee2e6; border-top: none; border-radius: 0 0 8px 8px;">
             <h2 style="color: #333; margin-top: 0;">Thank you for reaching out!</h2>
             
-            <p>Dear ${name},</p>
+            <p>Dear ${safeName},</p>
             
-            <p>We have received your message regarding "<strong>${subject}</strong>" and appreciate you taking the time to contact us.</p>
+            <p>We have received your message regarding "<strong>${safeSubject}</strong>" and appreciate you taking the time to contact us.</p>
             
             <p>Our team will review your inquiry and get back to you within 24-48 hours. In the meantime, feel free to explore our services or connect with us on social media.</p>
             

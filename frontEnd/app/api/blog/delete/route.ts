@@ -36,6 +36,7 @@ export async function DELETE(request: NextRequest) {
 
   revalidatePath("/blog");
   revalidatePath(`/blog/${slug}`);
+  revalidatePath("/blog/[slug]", "page");
 
   return NextResponse.json({ message: "Post deleted" });
 }

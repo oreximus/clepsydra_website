@@ -47,7 +47,8 @@ function readPost(slug: string): BlogPost | null {
     excerpt: data.excerpt || "",
     date: data.date || "",
     author: data.author || "Clepsydra Technologies",
-    tags: data.tags || [],
+    tags: Array.isArray(data.tags) ? data.tags : [],
+    links: Array.isArray(data.links) ? data.links : [],
     coverImage,
     content,
   };

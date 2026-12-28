@@ -24,7 +24,25 @@ export function MarkdownRenderer({ content }: Props) {
       prose-hr:border-[#E5EAF4]
       prose-img:rounded-card prose-img:shadow-brand-sm
     ">
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          a: ({ href, children, node: _node, ...props }) => {
+            const external = !!href && /^https?:\/\//i.test(href);
+            return (
+              <a
+                href={href}
+                {...(external
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+                {...props}
+              >
+                {children}
+              </a>
+            );
+          },
+        }}
+      >
         {content}
       </ReactMarkdown>
     </div>

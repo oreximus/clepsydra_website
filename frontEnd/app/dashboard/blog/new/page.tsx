@@ -88,6 +88,7 @@ function NewPostInner() {
     content: string;
     excerpt: string;
     tags: string[];
+    links: { label: string; url: string }[];
     coverImage: string;
     published: boolean;
   }) {
@@ -106,6 +107,7 @@ function NewPostInner() {
           excerpt: data.excerpt,
           content: data.content,
           tags: data.tags,
+          links: data.links,
           coverImage: effectiveCover,
         }),
       });
@@ -123,6 +125,7 @@ function NewPostInner() {
           excerpt: data.excerpt,
           content: data.content,
           tags: data.tags,
+          links: data.links,
           published: data.published ? 1 : 0,
         }),
       });

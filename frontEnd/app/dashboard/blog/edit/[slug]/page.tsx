@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BlogEditor } from "@/components/blog-editor";
 import { ArrowLeft, Loader2, Check } from "lucide-react";
-import { parseTags } from "@/lib/blog";
+import { parseTags, parseLinks } from "@/lib/blog";
 
 export default function EditPostPage() {
   const router = useRouter();
@@ -44,6 +44,7 @@ export default function EditPostPage() {
     content: string;
     excerpt: string;
     tags: string[];
+    links: { label: string; url: string }[];
     coverImage: string;
     published: boolean;
   }) {
@@ -59,6 +60,7 @@ export default function EditPostPage() {
           excerpt: data.excerpt,
           content: data.content,
           tags: data.tags,
+          links: data.links,
           coverImage: data.coverImage,
           published: data.published ? 1 : 0,
         }),
@@ -136,6 +138,7 @@ export default function EditPostPage() {
         initialExcerpt={post.excerpt}
         initialPublished={post.published === 1}
         initialTags={parseTags(post.tags)}
+        initialLinks={parseLinks(post.tags)}
         initialCoverImage={
           post.cover_image
             ? post.cover_image.startsWith("http") ||

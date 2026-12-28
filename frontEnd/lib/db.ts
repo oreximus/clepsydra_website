@@ -1,68 +1,53 @@
-import { Pool } from "pg";
+import { getSupabaseConfig } from "./supabase";
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl:
-    process.env.DATABASE_URL?.includes("localhost")
-      ? false
-      : { rejectUnauthorized: false },
-});
+type RestInit = RequestInit & { prefer?: string };
 
-async function query(text: string, params?: any[]) {
-  const client = await pool.connect();
-  try {
-    return await client.query(text, params);
-  } finally {
-    client.release();
+async function rest<T = unknown>(path: string, init: RestInit = {}) {
+  const { url, key } = getSupabaseConfig();
+  const { prefer, headers, ...restInit } = init;
+
+  const res = await fetch(`${url}/rest/v1/${path}`, {
+    ...restInit,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      ...(prefer ? { Prefer: prefer } : {}),
+      ...(headers as Record<string, string> | undefined),
+    },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Supabase ${res.status}: ${text}`);
   }
+
+  if (res.status === 204) return undefined as T;
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
-export async function initUsersTable() {
-  await query(`
-    CREATE TABLE IF NOT EXISTS users (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(255) NOT NULL,
-      email VARCHAR(255) UNIQUE NOT NULL,
-      password VARCHAR(255) NOT NULL,
-      created_at TIMESTAMP DEFAULT NOW()
-    )
-  `);
-}
-
-export async function initPostsTable() {
-  await query(`
-    CREATE TABLE IF NOT EXISTS posts (
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      slug VARCHAR(255) UNIQUE NOT NULL,
-      title TEXT NOT NULL,
-      excerpt TEXT DEFAULT '',
-      content TEXT DEFAULT '',
-      tags TEXT DEFAULT '[]',
-      cover_image TEXT DEFAULT '',
-      published INTEGER DEFAULT 0,
-      created_at TIMESTAMP DEFAULT NOW(),
-      updated_at TIMESTAMP DEFAULT NOW()
-    )
-  `);
-}
-
+// Tables are managed in Supabase; kept as no-ops for existing call sites.
+export async function initUsersTable() {}
+export async function initPostsTable() {}
 export async function initTables() {
   await initUsersTable();
   await initPostsTable();
 }
 
 export async function findUserByEmail(email: string) {
-  const result = await query("SELECT * FROM users WHERE email = $1", [email]);
-  return result.rows[0] || null;
+  const rows = await rest<any[]>(
+    `users?select=*&email=eq.${encodeURIComponent(email)}&limit=1`,
+  );
+  return rows[0] || null;
 }
 
 export async function findUserById(id: number) {
-  const result = await query(
-    "SELECT id, name, email, created_at FROM users WHERE id = $1",
-    [id],
+  const rows = await rest<any[]>(
+    `users?select=id,name,email,created_at&id=eq.${id}&limit=1`,
   );
-  return result.rows[0] || null;
+  return rows[0] || null;
 }
 
 export async function createUser(
@@ -70,31 +55,40 @@ export async function createUser(
   email: string,
   password: string,
 ) {
-  await query(
-    "INSERT INTO users (name, email, password) VALUES ($1, $2, $3)",
-    [name, email, password],
-  );
+  await rest("users", {
+    method: "POST",
+    prefer: "return=minimal",
+    body: JSON.stringify({ name, email, password }),
+  });
 }
 
 export async function updateUserName(id: number, name: string) {
-  await query("UPDATE users SET name = $1 WHERE id = $2", [name, id]);
+  await rest(`users?id=eq.${id}`, {
+    method: "PATCH",
+    prefer: "return=minimal",
+    body: JSON.stringify({ name }),
+  });
 }
 
 export async function updateUserPassword(id: number, password: string) {
-  await query("UPDATE users SET password = $1 WHERE id = $2", [password, id]);
+  await rest(`users?id=eq.${id}`, {
+    method: "PATCH",
+    prefer: "return=minimal",
+    body: JSON.stringify({ password }),
+  });
 }
 
 export async function getPostsByUserId(userId: number) {
-  const result = await query(
-    "SELECT * FROM posts WHERE user_id = $1 ORDER BY updated_at DESC",
-    [userId],
+  return rest<any[]>(
+    `posts?select=*&user_id=eq.${userId}&order=updated_at.desc`,
   );
-  return result.rows;
 }
 
 export async function getPostBySlug(slug: string) {
-  const result = await query("SELECT * FROM posts WHERE slug = $1", [slug]);
-  return result.rows[0] || null;
+  const rows = await rest<any[]>(
+    `posts?select=*&slug=eq.${encodeURIComponent(slug)}&limit=1`,
+  );
+  return rows[0] || null;
 }
 
 export async function createPost(
@@ -105,11 +99,22 @@ export async function createPost(
   content: string,
   tags: string,
   coverImage: string,
+  published = 0,
 ) {
-  await query(
-    "INSERT INTO posts (user_id, slug, title, excerpt, content, tags, cover_image) VALUES ($1, $2, $3, $4, $5, $6, $7)",
-    [userId, slug, title, excerpt, content, tags, coverImage],
-  );
+  await rest("posts", {
+    method: "POST",
+    prefer: "return=minimal",
+    body: JSON.stringify({
+      user_id: userId,
+      slug,
+      title,
+      excerpt,
+      content,
+      tags,
+      cover_image: coverImage,
+      published,
+    }),
+  });
 }
 
 export async function updatePost(
@@ -121,41 +126,54 @@ export async function updatePost(
   coverImage: string,
   published: number,
 ) {
-  await query(
-    "UPDATE posts SET title = $1, excerpt = $2, content = $3, tags = $4, cover_image = $5, published = $6, updated_at = NOW() WHERE slug = $7",
-    [title, excerpt, content, tags, coverImage, published, slug],
-  );
+  await rest(`posts?slug=eq.${encodeURIComponent(slug)}`, {
+    method: "PATCH",
+    prefer: "return=minimal",
+    body: JSON.stringify({
+      title,
+      excerpt,
+      content,
+      tags,
+      cover_image: coverImage,
+      published,
+      updated_at: new Date().toISOString(),
+    }),
+  });
 }
 
 export async function deletePost(slug: string, userId: number) {
-  await query("DELETE FROM posts WHERE slug = $1 AND user_id = $2", [
-    slug,
-    userId,
-  ]);
+  await rest(
+    `posts?slug=eq.${encodeURIComponent(slug)}&user_id=eq.${userId}`,
+    { method: "DELETE", prefer: "return=minimal" },
+  );
+}
+
+function withAuthorName(rows: any[]) {
+  return rows.map((row) => ({
+    ...row,
+    author_name: row.users?.name || "Clepsydra Technologies",
+  }));
 }
 
 export async function getAllPublishedPosts() {
-  const result = await query(`
-    SELECT p.*, u.name as author_name
-    FROM posts p
-    JOIN users u ON p.user_id = u.id
-    WHERE p.published = 1
-    ORDER BY p.created_at DESC
-  `);
-  return result.rows;
+  const rows = await rest<any[]>(
+    "posts?select=*,users(name)&published=eq.1&order=created_at.desc",
+  );
+  return withAuthorName(rows);
 }
 
 export async function getPublishedPostBySlug(slug: string) {
-  const result = await query(
-    `SELECT p.*, u.name as author_name
-     FROM posts p
-     JOIN users u ON p.user_id = u.id
-     WHERE p.published = 1 AND p.slug = $1`,
-    [slug],
+  const rows = await rest<any[]>(
+    `posts?select=*,users(name)&published=eq.1&slug=eq.${encodeURIComponent(slug)}&limit=1`,
   );
-  return result.rows[0] || null;
+  const row = withAuthorName(rows)[0];
+  return row || null;
 }
 
 export async function updatePostCover(slug: string, coverImage: string) {
-  await query("UPDATE posts SET cover_image = $1, updated_at = NOW() WHERE slug = $2", [coverImage, slug]);
+  await rest(`posts?slug=eq.${encodeURIComponent(slug)}`, {
+    method: "PATCH",
+    prefer: "return=minimal",
+    body: JSON.stringify({ cover_image: coverImage }),
+  });
 }

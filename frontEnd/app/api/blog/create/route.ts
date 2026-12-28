@@ -1,10 +1,10 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { type NextRequest, NextResponse } from "next/server";
-import { initPostsTable, createPost } from "@/lib/db";
+import { initPostsTable, createPost, getPostBySlug } from "@/lib/db";
+import { serializePostMeta } from "@/lib/blog";
+import { resolveCoverImage } from "@/lib/storage";
 import { revalidatePath } from "next/cache";
-import fs from "fs";
-import path from "path";
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -12,42 +12,50 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { slug, title, excerpt, content, tags, coverImage } =
-    await request.json();
+  try {
+    const { slug, title, excerpt, content, tags, coverImage, links } =
+      await request.json();
 
-  if (!slug || !title || !content) {
+    if (!slug || !title || !content) {
+      return NextResponse.json(
+        { error: "slug, title, and content are required" },
+        { status: 400 },
+      );
+    }
+
+    await initPostsTable();
+
+    const existing = await getPostBySlug(slug);
+    if (existing) {
+      return NextResponse.json(
+        { error: "A post with this title/slug already exists" },
+        { status: 409 },
+      );
+    }
+
+    const coverUrl = await resolveCoverImage(coverImage, slug);
+    const meta = serializePostMeta(tags || [], links);
+
+    await createPost(
+      Number(session.user.id),
+      slug,
+      title,
+      excerpt || "",
+      content,
+      meta,
+      coverUrl,
+    );
+
+    revalidatePath("/blog");
+    revalidatePath(`/blog/${slug}`);
+    revalidatePath("/blog/[slug]", "page");
+
+    return NextResponse.json({ message: "Post created", slug }, { status: 201 });
+  } catch (error) {
+    console.error("Create post error:", error);
     return NextResponse.json(
-      { error: "slug, title, and content are required" },
-      { status: 400 },
+      { error: "Failed to create post" },
+      { status: 500 },
     );
   }
-
-  let coverFilename = coverImage || "";
-  if (coverImage && coverImage.startsWith("data:")) {
-    try {
-      const publicDir = path.join(process.cwd(), "public/content/blog", slug);
-      if (!fs.existsSync(publicDir)) fs.mkdirSync(publicDir, { recursive: true });
-      const base64 = coverImage.split(",")[1];
-      fs.writeFileSync(path.join(publicDir, "cover.jpg"), Buffer.from(base64, "base64"));
-      coverFilename = "cover.jpg";
-    } catch {
-      coverFilename = coverImage;
-    }
-  }
-
-  await initPostsTable();
-  await createPost(
-    Number(session.user.id),
-    slug,
-    title,
-    excerpt || "",
-    content,
-    JSON.stringify(tags || []),
-    coverFilename,
-  );
-
-  revalidatePath("/blog");
-  revalidatePath(`/blog/${slug}`);
-
-  return NextResponse.json({ message: "Post created", slug }, { status: 201 });
 }

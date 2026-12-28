@@ -3,9 +3,18 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Clock, Phone, User, Tag } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  ExternalLink,
+  PenLine,
+  Phone,
+  Tag,
+  User,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import type { BlogLink } from "@/lib/blog";
 
 interface PostData {
   slug: string;
@@ -14,6 +23,7 @@ interface PostData {
   date: string;
   author: string;
   tags: string[];
+  links: BlogLink[];
   coverImage: string;
   content: string;
 }
@@ -103,6 +113,37 @@ export function BlogArticleContent({ post }: { post: PostData }) {
         <MarkdownRenderer content={post.content} />
       </motion.div>
 
+      {post.links && post.links.length > 0 && (
+        <motion.section
+          variants={sectionVariants}
+          className="mt-12 rounded-2xl border border-[#E5EAF4] bg-surface-off p-6"
+        >
+          <h2 className="font-heading text-lg font-bold text-brand-navy-deep mb-4">
+            Links &amp; References
+          </h2>
+          <ul className="space-y-3">
+            {post.links.map((link) => (
+              <li key={link.url}>
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-start gap-2 font-body text-sm font-medium text-brand-blue hover:text-brand-navy transition-colors"
+                >
+                  <ExternalLink className="size-4 mt-0.5 flex-shrink-0" />
+                  <span>
+                    {link.label}
+                    <span className="block font-normal text-xs text-muted-foreground break-all">
+                      {link.url}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </motion.section>
+      )}
+
       <motion.section
         variants={sectionVariants}
         className="mt-12 rounded-xl border border-[#E5EAF4] bg-surface-off p-6 sm:p-8"
@@ -125,7 +166,31 @@ export function BlogArticleContent({ post }: { post: PostData }) {
 
       <motion.div
         variants={sectionVariants}
-        className="mt-16 pt-8 border-t border-[#E5EAF4]"
+        className="mt-12 rounded-2xl bg-brand-navy-deep p-6 md:p-8 text-white"
+      >
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <p className="font-heading text-lg font-bold">
+              Have expertise worth sharing?
+            </p>
+            <p className="font-body text-sm text-white/80 mt-1">
+              Join the Clepsydra Blog and publish your ideas with an author
+              byline.
+            </p>
+          </div>
+          <Link
+            href="/join"
+            className="inline-flex items-center justify-center gap-2 rounded-button bg-white text-brand-navy-deep font-heading text-sm font-semibold px-5 py-3 hover:bg-brand-sky-light transition-colors flex-shrink-0"
+          >
+            <PenLine className="size-4" />
+            Join Blog
+          </Link>
+        </div>
+      </motion.div>
+
+      <motion.div
+        variants={sectionVariants}
+        className="mt-12 pt-8 border-t border-[#E5EAF4]"
       >
         <Link
           href="/blog"

@@ -24,6 +24,8 @@ const company = [
   { label: "ORVOPS (Management Software)", href: "/management-software" },
   { label: "ORVOPS Website", href: "https://www.orvops.com/" },
   { label: "Portfolio", href: "/portfolio" },
+  { label: "Blog", href: "/blog" },
+  { label: "Join Blog", href: "/join" },
   { label: "About Us", href: "/#about" },
   { label: "Explore", href: "/clepsydra_links" },
 ];
@@ -49,9 +51,9 @@ const socialLinks = [
 function ColumnHeader({ children }: { children: React.ReactNode }) {
   return (
     <div className="mb-5">
-      <h4 className="font-heading text-xs font-semibold tracking-[0.12em] text-brand-sky uppercase">
+      <h3 className="font-heading text-xs font-semibold tracking-[0.12em] text-brand-sky uppercase">
         {children}
-      </h4>
+      </h3>
       <div className="w-8 h-px bg-brand-sky opacity-40 mt-1.5" />
     </div>
   );
@@ -66,7 +68,7 @@ function LinkItem({
 }) {
   const external = /^https?:\/\//.test(href);
   const className =
-    "group flex items-center gap-1.5 font-body text-sm text-white/65 hover:text-white transition-all duration-200";
+    "group flex items-center gap-1.5 py-1 font-body text-sm text-white/80 hover:text-white transition-all duration-200";
   const content = (
     <>
       <span className="group-hover:translate-x-1 transition-transform duration-200">
@@ -126,10 +128,10 @@ export function Footer() {
                   </span>
                 </div>
               </div>
-              <p className="font-body text-sm text-white/55 italic mt-3">
+              <p className="font-body text-sm text-white/75 italic mt-3">
                 Timeless Precision, Modern Solutions
               </p>
-              <p className="font-body text-sm text-white/50 leading-relaxed mt-4 max-w-xs max-md:mx-auto">
+              <p className="font-body text-sm text-white/75 leading-relaxed mt-4 max-w-xs max-md:mx-auto">
                 Clepsydra Technologies is a software services and custom software
                 company. We build tailored products and platforms — including
                 ORVOPS, our own ERP and management software suite.
@@ -164,7 +166,7 @@ export function Footer() {
                     <Link
                       key={s.label}
                       href={s.href}
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 transition-all duration-200"
+                      className="w-11 h-11 rounded-full flex items-center justify-center text-white/80 transition-all duration-200"
                       style={{
                         backgroundColor: "rgba(255,255,255,0.08)",
                         border: "1px solid rgba(255,255,255,0.12)",
@@ -179,7 +181,7 @@ export function Footer() {
                         const el = e.currentTarget;
                         el.style.backgroundColor = "rgba(255,255,255,0.08)";
                         el.style.borderColor = "rgba(255,255,255,0.12)";
-                        el.style.color = "rgba(255,255,255,0.7)";
+                        el.style.color = "rgba(255,255,255,0.8)";
                       }}
                     >
                       <Icon size={15} />
@@ -221,7 +223,7 @@ export function Footer() {
                 <li>
                   <a
                     href="tel:+919479946909"
-                    className="flex items-start gap-3 font-body text-sm text-white/70 hover:text-white transition-colors duration-200 max-md:justify-center max-md:text-center"
+                    className="flex items-start gap-3 py-1 font-body text-sm text-white/85 hover:text-white transition-colors duration-200 max-md:justify-center max-md:text-center"
                   >
                     <span
                       className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 max-md:hidden"
@@ -237,7 +239,7 @@ export function Footer() {
                 <li>
                   <a
                     href="mailto:contact@clepsydratechnologies.com"
-                    className="flex items-start gap-3 font-body text-sm text-white/70 hover:text-white transition-colors duration-200 max-md:justify-center"
+                    className="flex items-start gap-3 py-1 font-body text-sm text-white/85 hover:text-white transition-colors duration-200 max-md:justify-center"
                   >
                     <span
                       className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 max-md:hidden"
@@ -255,7 +257,7 @@ export function Footer() {
                 <li>
                   <a
                     href="http://wa.me/919479946909"
-                    className="flex items-start gap-3 font-body text-sm text-white/70 hover:text-white transition-colors duration-200 max-md:justify-center"
+                    className="flex items-start gap-3 py-1 font-body text-sm text-white/85 hover:text-white transition-colors duration-200 max-md:justify-center"
                   >
                     <span
                       className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 max-md:hidden"
@@ -277,21 +279,21 @@ export function Footer() {
       {/* ===== ZONE 3: BOTTOM BAR ===== */}
       <div className="py-5 px-6 lg:px-8 bg-brand-navy-deep border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
-          <p className="font-body text-xs text-white/45">
+          <p className="font-body text-xs text-white/70">
             &copy; {new Date().getFullYear()} Clepsydra Technologies. All
             rights reserved.
           </p>
-          <div className="flex items-center gap-2 font-body text-xs text-white/45">
+          <div className="flex items-center gap-2 font-body text-xs text-white/70">
             <Link
               href="/privacy"
-              className="hover:text-white/75 transition-colors duration-200"
+              className="inline-block py-1 hover:text-white transition-colors duration-200"
             >
               Privacy Policy
             </Link>
             <span>&middot;</span>
             <Link
               href="/terms"
-              className="hover:text-white/75 transition-colors duration-200"
+              className="inline-block py-1 hover:text-white transition-colors duration-200"
             >
               Terms of Service
             </Link>

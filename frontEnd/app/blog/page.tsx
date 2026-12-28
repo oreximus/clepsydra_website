@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
+import { ArrowRight, PenLine } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { BlogCardGrid } from "@/components/blog-card-grid";
+import { BlogListingJsonLd } from "@/components/json-ld";
 import { getAllPublishedPosts } from "@/lib/db";
 import { rowToBlogPost } from "@/lib/blog";
 
@@ -34,7 +37,19 @@ export const dynamic = "force-dynamic";
 async function PostList() {
   const rows = await getAllPublishedPosts();
   const posts = rows.map(rowToBlogPost);
-  return <BlogCardGrid posts={posts} />;
+  return (
+    <>
+      <BlogListingJsonLd
+        posts={posts.map((post) => ({
+          title: post.title,
+          url: `https://www.clepsydratechnologies.com/blog/${post.slug}`,
+          datePublished: post.date,
+          author: post.author,
+        }))}
+      />
+      <BlogCardGrid posts={posts} />
+    </>
+  );
 }
 
 export default function BlogPage() {
@@ -53,11 +68,41 @@ export default function BlogPage() {
               Thoughts on software development, technology trends, and lessons
               from building digital products.
             </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+              <Link
+                href="/join"
+                className="inline-flex items-center gap-2 rounded-button bg-brand-gradient text-white font-heading text-sm font-semibold px-5 py-2.5 shadow-brand-md hover:brightness-110 transition-all"
+              >
+                <PenLine className="size-4" />
+                Join Blog — Write for Us
+              </Link>
+            </div>
           </div>
 
           <Suspense fallback={null}>
             <PostList />
           </Suspense>
+
+          <div className="mt-16 mb-8 rounded-2xl border border-[#E5EAF4] bg-surface-off p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+              <div className="section-label mb-3">Contribute</div>
+              <h2 className="font-heading text-2xl font-bold text-brand-navy-deep">
+                Want to publish on Clepsydra Blog?
+              </h2>
+              <p className="font-body text-muted-foreground mt-2 max-w-xl">
+                Share practical engineering, product and technology insights
+                with our readers. Get an author byline and an SEO-optimized
+                article page.
+              </p>
+            </div>
+            <Link
+              href="/join"
+              className="inline-flex items-center justify-center gap-2 rounded-button bg-brand-gradient text-white font-heading text-sm font-semibold px-6 py-3 shadow-brand-md hover:brightness-110 transition-all flex-shrink-0"
+            >
+              Join Blog
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
         </div>
       </main>
     </div>

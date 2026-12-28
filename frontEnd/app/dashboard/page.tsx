@@ -82,21 +82,25 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="flex gap-3">
-          <Link href="/dashboard/blog/new?mode=generate">
-            <Button className="rounded-button bg-brand-gradient text-white font-heading font-semibold shadow-brand-md hover:brightness-110">
+          <Button
+            asChild
+            className="rounded-button bg-brand-gradient text-white font-heading font-semibold shadow-brand-md hover:brightness-110"
+          >
+            <Link href="/dashboard/blog/new?mode=generate">
               <Sparkles className="size-4 mr-2" />
               AI Generate
-            </Button>
-          </Link>
-          <Link href="/dashboard/blog/new?mode=write">
-            <Button
-              variant="outline"
-              className="rounded-button font-heading font-semibold"
-            >
+            </Link>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            className="rounded-button font-heading font-semibold"
+          >
+            <Link href="/dashboard/blog/new?mode=write">
               <PlusCircle className="size-4 mr-2" />
               Write Manually
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </div>
 
@@ -111,21 +115,25 @@ export default function DashboardPage() {
               Create your first blog post using AI or write it manually.
             </p>
             <div className="flex gap-3 justify-center">
-              <Link href="/dashboard/blog/new?mode=generate">
-                <Button className="rounded-button bg-brand-gradient text-white font-heading font-semibold shadow-brand-md hover:brightness-110">
+              <Button
+                asChild
+                className="rounded-button bg-brand-gradient text-white font-heading font-semibold shadow-brand-md hover:brightness-110"
+              >
+                <Link href="/dashboard/blog/new?mode=generate">
                   <Sparkles className="size-4 mr-2" />
                   Generate with AI
-                </Button>
-              </Link>
-              <Link href="/dashboard/blog/new?mode=write">
-                <Button
-                  variant="outline"
-                  className="rounded-button font-heading font-semibold"
-                >
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="rounded-button font-heading font-semibold"
+              >
+                <Link href="/dashboard/blog/new?mode=write">
                   <PlusCircle className="size-4 mr-2" />
                   Write Manually
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -182,30 +190,44 @@ export default function DashboardPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-1 flex-shrink-0">
-                    <Link href={`/dashboard/blog/edit/${post.slug}`}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="rounded-button"
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-button"
+                    >
+                      <Link
+                        href={`/dashboard/blog/edit/${post.slug}`}
+                        aria-label={`Edit ${post.title}`}
+                        title="Edit post"
                       >
                         <Edit3 className="size-4" />
-                      </Button>
-                    </Link>
-                    <Link href={`/blog/${post.slug}`} target="_blank">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="rounded-button"
+                      </Link>
+                    </Button>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-button"
+                    >
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${post.title}`}
+                        title="View live post"
                       >
                         <ExternalLink className="size-4" />
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       className="rounded-button text-red-500 hover:text-red-600 hover:bg-red-50"
                       onClick={() => handleDelete(post.slug)}
                       disabled={deleting === post.slug}
+                      aria-label={`Delete ${post.title}`}
+                      title="Delete post"
                     >
                       {deleting === post.slug ? (
                         <Loader2 className="size-4 animate-spin" />

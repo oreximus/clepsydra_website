@@ -2,11 +2,13 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { type NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import fs from "fs";
-import path from "path";
-
-const BLOG_DIR = path.join(process.cwd(), "content/blog");
-const PUBLIC_DIR = path.join(process.cwd(), "public/content/blog");
+import {
+  createPost,
+  getPostBySlug,
+  updatePost,
+} from "@/lib/db";
+import { serializePostMeta } from "@/lib/blog";
+import { resolveCoverImage } from "@/lib/storage";
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -15,7 +17,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { slug, title, excerpt, content, coverImage, author, tags } =
+    const { slug, title, excerpt, content, coverImage, tags, links } =
       await request.json();
 
     if (!slug || !title || !content) {
@@ -25,62 +27,44 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const postDir = path.join(BLOG_DIR, slug);
-    if (!fs.existsSync(postDir)) {
-      fs.mkdirSync(postDir, { recursive: true });
+    const userId = Number(session.user.id);
+    const existing = await getPostBySlug(slug);
+    if (existing && existing.user_id !== userId) {
+      return NextResponse.json(
+        { error: "A post with this slug already exists" },
+        { status: 409 },
+      );
     }
 
-    let coverFilename = "";
-    if (coverImage) {
-      try {
-        let buffer: Buffer | null = null;
+    const coverUrl = await resolveCoverImage(coverImage, slug);
+    const meta = serializePostMeta(tags || [], links);
 
-        if (coverImage.startsWith("data:")) {
-          const base64 = coverImage.split(",")[1];
-          buffer = Buffer.from(base64, "base64");
-        } else if (coverImage.startsWith("http")) {
-          const imgRes = await fetch(coverImage);
-          if (imgRes.ok) {
-            buffer = Buffer.from(await imgRes.arrayBuffer());
-          }
-        }
-
-        if (buffer) {
-          coverFilename = "cover.jpg";
-          const publicPostDir = path.join(PUBLIC_DIR, slug);
-          if (!fs.existsSync(publicPostDir)) {
-            fs.mkdirSync(publicPostDir, { recursive: true });
-          }
-          fs.writeFileSync(path.join(publicPostDir, coverFilename), buffer);
-        }
-      } catch (err) {
-        console.error("Failed to save cover image:", err);
-      }
+    if (existing) {
+      await updatePost(
+        slug,
+        title,
+        excerpt || "",
+        content,
+        meta,
+        coverUrl || existing.cover_image || "",
+        1,
+      );
+    } else {
+      await createPost(
+        userId,
+        slug,
+        title,
+        excerpt || "",
+        content,
+        meta,
+        coverUrl,
+        1,
+      );
     }
-
-    // Properly serialize tags array into YAML
-    const normalizedTags: string[] = Array.isArray(tags) ? tags : [];
-    const tagsYaml =
-      normalizedTags.length > 0
-        ? `[${normalizedTags.map((t) => `"${t.replace(/"/g, '\\"')}"`).join(", ")}]`
-        : "[]";
-
-    const frontmatter = [
-      "---",
-      `title: "${title.replace(/"/g, '\\"')}"`,
-      `excerpt: "${(excerpt || "").replace(/"/g, '\\"')}"`,
-      `date: "${new Date().toISOString()}"`,
-      `author: "${(author || "Clepsydra Technologies").replace(/"/g, '\\"')}"`,
-      `tags: ${tagsYaml}`,
-      ...(coverFilename ? [`coverImage: "${coverFilename}"`] : []),
-      "---",
-      "",
-    ].join("\n");
-
-    fs.writeFileSync(path.join(postDir, "index.md"), frontmatter + content);
 
     revalidatePath("/blog");
     revalidatePath(`/blog/${slug}`);
+    revalidatePath("/blog/[slug]", "page");
 
     return NextResponse.json({
       message: "Article published successfully",

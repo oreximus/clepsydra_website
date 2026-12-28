@@ -16,8 +16,8 @@ No test framework configured.
 ## Architecture
 
 - **Auth**: NextAuth v4 Credentials provider, JWT sessions, signIn at `/auth/login`. Guard done client-side via `DashboardAuthGuard` — no `middleware.ts`.
-- **Database**: PostgreSQL via `pg` Pool, raw queries with `$1,$2` placeholders, no ORM. Tables auto-create via `initUsersTable()`/`initPostsTable()` called on demand from API routes.
-- **Blog storage**: Dual — PostgreSQL for CRUD + `content/blog/[slug]/index.md` filesystem for SSG. Filesystem write on update is best-effort (silent fail on Vercel). New repos start with only a `.gitkeep` in `content/blog/`.
+- **Database**: Supabase PostgREST (`lib/supabase.ts`, `lib/db.ts`) using `SUPABASE_URL` + `SUPABASE_SECRET_KEY` server-side. Tables `users` and `posts` live in Supabase; `initUsersTable()`/`initPostsTable()` are no-ops kept for existing callers.
+- **Blog storage**: Posts live in Supabase; cover images upload to the public `blog-covers` Storage bucket as optimized WebP via `sharp` (`lib/storage.ts`, `POST /api/blog/upload`). Multiple reference links are stored in the existing `posts.tags` TEXT column as `{"tags":[...],"links":[...]}` (legacy rows store a plain tag array). `content/blog/[slug]/index.md` remains for legacy markdown content.
 - **AI**: Groq `llama-3.3-70b-versatile` for article gen (marker-based extraction: `---TITLE---`/`---CONTENT---`). Cloudflare Workers AI Stable Diffusion for cover images.
 - **Styling**: `styles/globals.css` (NOT `app/globals.css`). Tailwind config in `tailwind.config.js` (JS, not TS as `components.json` claims). Brand colors via `brand-*` tokens. Includes `@tailwindcss/typography` plugin.
 - **No dark mode**: `defaultTheme="light"`.
@@ -37,7 +37,8 @@ No test framework configured.
 GROQ_API_KEY
 CLOUDFLARE_ACCOUNT_ID
 CLOUDFLARE_API_TOKEN (or PIXAZO_API_KEY)
-DATABASE_URL (PostgreSQL)
+SUPABASE_URL
+SUPABASE_SECRET_KEY
 NEXTAUTH_SECRET
 NEXTAUTH_URL
 GMAIL_USER + GMAIL_APP_PASSWORD (contact form)

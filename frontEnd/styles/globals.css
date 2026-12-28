@@ -42,7 +42,7 @@
   --accent: 207 77% 60%;
   --accent-foreground: 222 71% 16%;
   --muted: 214 40% 96%;
-  --muted-foreground: 215 16% 47%;
+  --muted-foreground: 215 19% 38%;
   --card: 0 0% 100%;
   --card-foreground: 222 71% 16%;
   --destructive: 0 84.2% 60.2%;
@@ -71,8 +71,8 @@
     @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
   }
-  :where(a:any-link, button):focus-visible {
-    outline: 2px solid var(--brand-sky);
+  :where(a:any-link, button, input, textarea, select, summary):focus-visible {
+    outline: 2px solid var(--brand-blue);
     outline-offset: 2px;
   }
 }

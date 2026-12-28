@@ -42,14 +42,20 @@ export function ArticleJsonLd({
   url,
   image,
   datePublished,
+  dateModified,
   author,
+  keywords,
+  citations,
 }: {
   title: string;
   description: string;
   url: string;
   image?: string;
   datePublished: string;
+  dateModified?: string;
   author: string;
+  keywords?: string[];
+  citations?: { label: string; url: string }[];
 }) {
   const jsonLd = {
     "@context": "https://schema.org",
@@ -57,8 +63,14 @@ export function ArticleJsonLd({
     headline: title,
     description,
     url,
-    ...(image ? { image } : {}),
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    ...(image ? { image: [image] } : {}),
     datePublished,
+    ...(dateModified ? { dateModified } : {}),
+    ...(keywords && keywords.length ? { keywords: keywords.join(", ") } : {}),
+    ...(citations && citations.length
+      ? { citation: citations.map((c) => ({ "@type": "CreativeWork", name: c.label, url: c.url })) }
+      : {}),
     author: {
       "@type": "Person",
       name: author,
@@ -68,9 +80,65 @@ export function ArticleJsonLd({
       name: "Clepsydra Technologies",
       logo: {
         "@type": "ImageObject",
-        url: "https://clepsydratechnologies.com/images/logo-icon-transparent.png",
+        url: "https://www.clepsydratechnologies.com/images/logo-icon-transparent.png",
       },
     },
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
+export function BreadcrumbJsonLd({
+  items,
+}: {
+  items: { name: string; url: string }[];
+}) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
+export function BlogListingJsonLd({
+  posts,
+}: {
+  posts: {
+    title: string;
+    url: string;
+    datePublished: string;
+    author: string;
+  }[];
+}) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "Clepsydra Technologies Blog",
+    url: "https://www.clepsydratechnologies.com/blog",
+    blogPost: posts.map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.title,
+      url: post.url,
+      datePublished: post.datePublished,
+      author: { "@type": "Person", name: post.author },
+    })),
   };
 
   return (

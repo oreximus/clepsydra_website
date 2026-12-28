@@ -59,7 +59,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
+        <nav aria-label="Primary" className="hidden xl:flex items-center gap-5">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -104,9 +104,12 @@ export function Navbar() {
         </nav>
 
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-[#0D1B3E]"
-          aria-label="Toggle menu"
+          className="xl:hidden inline-flex size-11 items-center justify-center rounded-button text-[#0D1B3E]"
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-menu"
         >
           {mobileMenuOpen ? (
             <X className="size-6" />
@@ -119,11 +122,12 @@ export function Navbar() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
+            id="mobile-menu"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="md:hidden bg-white border-t border-[#E5EAF4] overflow-hidden"
+            className="xl:hidden bg-white border-t border-[#E5EAF4] overflow-hidden"
           >
             <div className="px-6 py-4 flex flex-col gap-2">
               {navLinks.map((link) => (

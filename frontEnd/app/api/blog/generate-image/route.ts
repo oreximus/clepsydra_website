@@ -1,6 +1,10 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { type NextRequest, NextResponse } from "next/server";
+import { uploadWebpBuffer } from "@/lib/storage";
+import { slugify } from "@/lib/blog";
+
+export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -52,19 +56,25 @@ export async function POST(request: NextRequest) {
 
     if (contentType.startsWith("image/")) {
       const buffer = Buffer.from(await response.arrayBuffer());
-      const base64 = `data:${contentType};base64,${buffer.toString("base64")}`;
-      return NextResponse.json({ imageUrl: base64 });
+      const imageUrl = await uploadWebpBuffer(buffer, slugify(title) || "ai-cover");
+      return NextResponse.json({ imageUrl });
     }
 
     const data = await response.json();
 
     if (data.result?.image) {
       const image = data.result.image;
-      const imageUrl = image.startsWith("data:") ? image : `data:image/png;base64,${image}`;
+      const base64 = image.startsWith("data:")
+        ? image.slice(image.indexOf(",") + 1)
+        : image;
+      const imageUrl = await uploadWebpBuffer(
+        Buffer.from(base64, "base64"),
+        slugify(title) || "ai-cover",
+      );
       return NextResponse.json({ imageUrl });
     }
 
-    if (Array.isArray(data.result)) {
+    if (Array.isArray(data.result) && data.result[0]) {
       return NextResponse.json({ imageUrl: data.result[0] });
     }
 

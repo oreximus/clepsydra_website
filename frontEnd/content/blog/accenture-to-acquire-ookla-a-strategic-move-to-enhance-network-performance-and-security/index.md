@@ -2,7 +2,7 @@
 title: "Accenture to Acquire Ookla: A Strategic Move to Enhance Network Performance and Security"
 excerpt: "Accenture's acquisition of Ookla, a leading provider of network performance and security solutions, is set to revolutionize the way businesses approach network management. This strategic move will enable Accenture to expand its capabilities in network performance, security, and analytics. With Ookla's cutting-edge technology, Accenture will be able to provide its clients with unparalleled network insights and optimization capabilities."
 date: "2026-05-30T21:41:48.053Z"
-author: "Anubhav Singh Parte"
+author: "Naman Namdev"
 tags: ["Accenture","Ookla","network performance","security","analytics","acquisition"]
 coverImage: "cover.jpg"
 ---

@@ -39,7 +39,13 @@ export default function RegisterPage() {
       }
 
       setSuccess(true);
-      setTimeout(() => router.push("/auth/login"), 2000);
+      const callbackUrl = new URLSearchParams(window.location.search).get(
+        "callbackUrl",
+      );
+      const loginUrl = callbackUrl
+        ? `/auth/login?callbackUrl=${encodeURIComponent(callbackUrl)}`
+        : "/auth/login";
+      setTimeout(() => router.push(loginUrl), 2000);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -71,10 +77,10 @@ export default function RegisterPage() {
         <CardContent className="p-8">
           <div className="text-center mb-8">
             <h1 className="font-heading text-2xl font-bold text-brand-navy-deep mb-2">
-              Create Account
+              Create Writer Account
             </h1>
             <p className="font-body text-sm text-muted-foreground">
-              Register to start writing blog articles
+              Register to join the blog and start publishing articles
             </p>
           </div>
 
