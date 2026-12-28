@@ -3,8 +3,8 @@ export function OrganizationJsonLd() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Clepsydra Technologies",
-    url: "https://clepsydratechnologies.com",
-    logo: "https://clepsydratechnologies.com/images/logo-icon-transparent.png",
+    url: "https://www.clepsydratechnologies.com",
+    logo: "https://www.clepsydratechnologies.com/images/logo-icon-transparent.png",
     slogan: "Timeless Precision, Modern Solutions",
     description:
       "Clepsydra Technologies delivers timeless precision through custom software engineering and owns ORVOPS, an ERP and management software suite for hospitals, mess kitchens, hotels, and inventory teams.",

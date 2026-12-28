@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Loader2, Send, CheckCircle } from "lucide-react";
+import { useRef, useState } from "react";
+import { Loader2, Send, CheckCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,16 +26,12 @@ export function QuoteModal({
     message: "",
   });
 
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+  const trigger = useRef<HTMLElement | null>(null);
+
+  function close() {
+    setIsSuccess(false);
+    onClose();
+  }
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -80,40 +76,27 @@ export function QuoteModal({
   };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center p-0 sm:p-6">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={onClose}
-          />
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.97 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="relative z-10 mt-0 sm:mt-12 w-full sm:max-w-lg max-h-dvh sm:max-h-[calc(100dvh-6rem)] overflow-y-auto bg-white sm:rounded-2xl shadow-2xl border border-[#E5EAF4]"
-          >
-            <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white border-b border-[#E5EAF4] rounded-t-none sm:rounded-t-2xl">
-              <div>
-                <h2 className="font-heading text-lg font-semibold text-brand-navy-deep">
-                  Request a Quote
-                </h2>
-                <p className="font-body text-xs text-muted-foreground mt-0.5">
-                  Tell us about your project
-                </p>
-              </div>
-              <button
-                onClick={onClose}
-                className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-brand-navy-deep hover:bg-surface-muted transition-colors"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
+    <Dialog open={open} onOpenChange={(value) => { if (!value) close(); }}>
+      <DialogContent
+        className="max-h-[calc(100dvh-1rem)] w-[calc(100%_-_1rem)] max-w-lg gap-0 overflow-y-auto rounded-2xl bg-white p-0"
+        onOpenAutoFocus={() => {
+          if (document.activeElement instanceof HTMLElement) trigger.current = document.activeElement;
+        }}
+        onCloseAutoFocus={(event) => {
+          if (trigger.current?.isConnected) {
+            event.preventDefault();
+            trigger.current.focus();
+          }
+        }}
+      >
+        <div className="border-b px-6 py-4 pr-12">
+          <DialogTitle className="font-heading text-lg font-semibold text-brand-navy-deep">
+            Request a Quote
+          </DialogTitle>
+          <DialogDescription className="mt-1 text-xs">
+            Tell us about your project
+          </DialogDescription>
+        </div>
 
             {isSuccess ? (
               <div className="flex flex-col items-center text-center px-6 py-16">
@@ -129,10 +112,7 @@ export function QuoteModal({
                 </p>
                 <Button
                   variant="outline"
-                  onClick={() => {
-                    setIsSuccess(false);
-                    onClose();
-                  }}
+                  onClick={close}
                   className="rounded-button"
                 >
                   Close
@@ -142,10 +122,11 @@ export function QuoteModal({
               <form onSubmit={handleSubmit} className="px-6 py-6 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-heading text-xs font-medium text-brand-navy-deep mb-1.5">
+                    <label htmlFor="quote-name" className="block font-heading text-xs font-medium text-brand-navy-deep mb-1.5">
                       Name *
                     </label>
                     <Input
+                      id="quote-name"
                       name="name"
                       required
                       value={formData.name}
@@ -154,10 +135,11 @@ export function QuoteModal({
                     />
                   </div>
                   <div>
-                    <label className="block font-heading text-xs font-medium text-brand-navy-deep mb-1.5">
+                    <label htmlFor="quote-email" className="block font-heading text-xs font-medium text-brand-navy-deep mb-1.5">
                       Email *
                     </label>
                     <Input
+                      id="quote-email"
                       name="email"
                       type="email"
                       required
@@ -169,10 +151,11 @@ export function QuoteModal({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-heading text-xs font-medium text-brand-navy-deep mb-1.5">
+                    <label htmlFor="quote-phone" className="block font-heading text-xs font-medium text-brand-navy-deep mb-1.5">
                       Phone
                     </label>
                     <Input
+                      id="quote-phone"
                       name="phone"
                       type="tel"
                       value={formData.phone}
@@ -181,10 +164,11 @@ export function QuoteModal({
                     />
                   </div>
                   <div>
-                    <label className="block font-heading text-xs font-medium text-brand-navy-deep mb-1.5">
+                    <label htmlFor="quote-subject" className="block font-heading text-xs font-medium text-brand-navy-deep mb-1.5">
                       Subject *
                     </label>
                     <Input
+                      id="quote-subject"
                       name="subject"
                       required
                       value={formData.subject}
@@ -194,11 +178,12 @@ export function QuoteModal({
                   </div>
                 </div>
                 <div>
-                  <label className="block font-heading text-xs font-medium text-brand-navy-deep mb-1.5">
+                  <label htmlFor="quote-message" className="block font-heading text-xs font-medium text-brand-navy-deep mb-1.5">
                     Project Requirements *
                   </label>
                   <Textarea
-                    name="message"
+                    id="quote-message"
+                      name="message"
                     required
                     value={formData.message}
                     onChange={handleChange}
@@ -225,9 +210,7 @@ export function QuoteModal({
                 </Button>
               </form>
             )}
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+      </DialogContent>
+    </Dialog>
   );
 }

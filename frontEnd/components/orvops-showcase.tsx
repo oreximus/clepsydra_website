@@ -421,41 +421,35 @@ export function OrvopsShowcase({
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               {showDedicatedPageLink && (
-                <Link href="/management-software">
-                  <Button
+                <Button asChild
                     variant="outline"
                     className="h-11 px-5 rounded-button border-[#D0D7E6] bg-white text-brand-navy-deep hover:bg-surface-off hover:border-brand-blue/40 font-heading font-semibold text-sm transition-all duration-200"
-                  >
+                  ><Link href="/management-software">
                     Management Software
                     <ArrowRight className="ml-1.5 size-4 text-brand-blue" />
-                  </Button>
-                </Link>
+                  </Link></Button>
               )}
               <Magnetic intensity={0.12}>
-                <a
+                <Button asChild className="group h-11 px-6 rounded-button bg-brand-gradient text-white font-heading font-semibold text-sm shadow-brand-md hover:brightness-110 transition-all duration-200 active:scale-[0.98]"><a
                   href="https://www.orvops.com/"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Button className="group h-11 px-6 rounded-button bg-brand-gradient text-white font-heading font-semibold text-sm shadow-brand-md hover:brightness-110 transition-all duration-200 active:scale-[0.98]">
                     Visit orvops.com
                     <ArrowUpRight className="ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </Button>
-                </a>
+                  </a></Button>
               </Magnetic>
-              <a
+              <Button asChild
+                  variant="outline"
+                  className="h-11 px-5 rounded-button border-[#D0D7E6] bg-white text-brand-navy-deep hover:bg-brand-navy-deep hover:text-white font-heading font-semibold text-sm transition-all duration-200"
+                ><a
                 href="https://www.orvops.com/demo"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Button
-                  variant="outline"
-                  className="h-11 px-5 rounded-button border-[#D0D7E6] bg-white text-brand-navy-deep hover:bg-brand-navy-deep hover:text-white font-heading font-semibold text-sm transition-all duration-200"
-                >
                   <Calendar className="mr-1.5 size-4 text-brand-blue group-hover:text-white" />
                   Book Demo
-                </Button>
-              </a>
+                </a></Button>
             </div>
           </InView>
         )}
@@ -571,9 +565,9 @@ export function OrvopsShowcase({
               >
                 <Spotlight size={460} color="rgba(74, 157, 232, 0.11)" />
 
-                <div className="relative z-10 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                   {/* LEFT: Editorial Story, Hairline Metrics & Actions (5 cols) */}
-                  <div className="lg:col-span-5 flex flex-col">
+                  <div className="min-w-0 lg:col-span-5 flex flex-col">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-heading text-[11px] font-semibold ${statusStyle.pill}`}
@@ -593,9 +587,9 @@ export function OrvopsShowcase({
                       {activeProduct.category}
                     </p>
 
-                    <h3 className="mt-2 font-heading text-2xl sm:text-[2rem] font-bold tracking-[-0.025em] leading-[1.15] text-brand-navy-deep">
+                    <h2 className="mt-2 font-heading text-2xl sm:text-[2rem] font-bold tracking-[-0.025em] leading-[1.15] text-brand-navy-deep">
                       {activeProduct.headline}
-                    </h3>
+                    </h2>
 
                     <p className="mt-3.5 font-body text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
                       {activeProduct.summary}
@@ -635,31 +629,27 @@ export function OrvopsShowcase({
 
                     {/* Product Actions */}
                     <div className="mt-7 flex flex-wrap items-center gap-2.5">
-                      <a
+                      <Button asChild className="h-10 px-5 rounded-button bg-brand-gradient text-white font-heading text-xs sm:text-sm font-semibold shadow-brand-md hover:brightness-110 transition-all duration-200 active:scale-[0.98]"><a
                         href={activeProduct.productPageUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <Button className="h-10 px-5 rounded-button bg-brand-gradient text-white font-heading text-xs sm:text-sm font-semibold shadow-brand-md hover:brightness-110 transition-all duration-200 active:scale-[0.98]">
                           Explore {activeProduct.shortName}
                           <ArrowUpRight className="ml-1.5 size-4" />
-                        </Button>
-                      </a>
+                        </a></Button>
 
                       {activeProduct.liveUrl && (
-                        <a
+                        <Button asChild
+                            variant="outline"
+                            className="h-10 px-4 rounded-button border-[#D0D7E6] text-brand-navy-deep hover:bg-surface-off font-heading text-xs sm:text-sm font-semibold"
+                          ><a
                           href={activeProduct.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <Button
-                            variant="outline"
-                            className="h-10 px-4 rounded-button border-[#D0D7E6] text-brand-navy-deep hover:bg-surface-off font-heading text-xs sm:text-sm font-semibold"
-                          >
                             Live App
                             <ExternalLink className="ml-1.5 size-3.5 text-brand-blue" />
-                          </Button>
-                        </a>
+                          </a></Button>
                       )}
 
                       {onRequestErp && (

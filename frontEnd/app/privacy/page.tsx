@@ -11,13 +11,13 @@ export const metadata: Metadata = {
     title: "Privacy Policy — Clepsydra Technologies",
     description:
       "Privacy Policy for Clepsydra Technologies — how we collect, use, and protect your information.",
-    url: "https://clepsydratechnologies.com/privacy",
+    url: "https://www.clepsydratechnologies.com/privacy",
     siteName: "Clepsydra Technologies",
     type: "website",
     locale: "en_US",
   },
   alternates: {
-    canonical: "https://clepsydratechnologies.com/privacy",
+    canonical: "https://www.clepsydratechnologies.com/privacy",
   },
   twitter: {
     card: "summary_large_image",

@@ -1,17 +1,17 @@
 # AGENTS.md
 
-All commands run from `frontEnd/`. The project is a Next.js 14 App Router site (no `src/` dir, no `pages/`). Path alias `@/*` = `frontEnd/*`.
+All commands run from `frontEnd/`. The project is a Next.js 16 App Router site (no `src/` dir, no `pages/`). Path alias `@/*` = `frontEnd/*`.
 
 ## Commands
 
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Dev server |
-| `npm run build` | Build (ESLint & TS errors silenced in next.config.mjs) |
-| `npm run lint` | ESLint via `next lint` |
+| `npm run dev` | Dev server (Webpack) |
+| `npm run build` | Production build with lint, contact tests, and Next.js type checks |
+| `npm run lint` | ESLint on app code |
 | `npm start -p 5000` | Production server |
 
-No test framework configured.
+Contact regression tests use Node’s built-in runner via `npm test`.
 
 ## Architecture
 
@@ -28,7 +28,7 @@ No test framework configured.
 ## Key quirks
 
 - Footer is `"use client"` (onMouseEnter/onMouseLeave). `ConditionalFooter` hides it on `/dashboard`, `/admin`, `/auth`.
-- `next.config.mjs` ignores both TS errors and ESLint during build (`ignoreBuildErrors: true`, `ignoreDuringBuilds: true`) and sets `images.unoptimized: true` (no image optimization for Vercel).
+- Public portfolio cards use local WebP screenshots. Live frames load on request inside the preview dialog. Technology logos are local SVG assets.
 - Cover image API handles both `image/*` Content-Type (raw PNG) and JSON with base64.
 - `robots.ts` disallows `/admin/`, `/dashboard/`, `/api/`, `/auth/`.
 - `prompt_for_ai.md` at `frontEnd/` root contains the original business requirements used to generate the site — consult it for business info, service descriptions, and contact/social links.

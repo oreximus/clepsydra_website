@@ -5,7 +5,8 @@ import { motion } from "framer-motion";
 import { ExternalLink, Globe, ArrowRight, Eye, ShoppingCart, BarChart, Briefcase, Award, Palette, Codepen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { LiveFrame, LivePreviewModal } from "@/components/live-preview-modal";
+import Link from "next/link";
+import { PortfolioPreviewImage, LivePreviewModal } from "@/components/live-preview-modal";
 
 export interface PortfolioProject {
   title: string;
@@ -39,7 +40,7 @@ const liveProjects: PortfolioProject[] = [
       "A platform that gives every pet a unique QR-based digital identity. Helps reunite lost pets with their owners, maintain health records, and connect with a pet community — all through a simple QR scan.",
     url: "https://tailsinfo.com/",
     previewUrl: "/api/live-preview?site=tailsinfo",
-    screenshot: "/images/portfolio/tailsinfo.jpg",
+    screenshot: "/images/portfolio/tailsinfo.webp",
     tech: ["Next.js", "PostgreSQL", "QR Code API", "Tailwind CSS", "Cloud Hosting"],
     gradient: "from-amber-600 via-orange-500 to-rose-500",
     accent: "#D97706",
@@ -50,6 +51,7 @@ const liveProjects: PortfolioProject[] = [
     description:
       "Professional security services website for a firm staffed by ex-NSG, ex-Special Forces, and ex-Military personnel. Serving banks, construction sites, and commercial establishments across India with ISO certified quality standards.",
     url: "https://www.trikalsecurity.com/",
+    screenshot: "/images/portfolio/trikal.webp",
     tech: ["Next.js", "Tailwind CSS", "Framer Motion", "Responsive Design", "SEO Optimized"],
     gradient: "from-slate-900 via-slate-800 to-slate-700",
     accent: "#0F172A",
@@ -60,6 +62,7 @@ const liveProjects: PortfolioProject[] = [
     description:
       "A visually stunning photography portfolio website showcasing creative work with immersive galleries, smooth transitions, and a minimalist design that puts the imagery front and center.",
     url: "https://www.gulshankhalkho.studio/",
+    screenshot: "/images/portfolio/gulshan.webp",
     tech: ["Next.js", "Framer Motion", "Tailwind CSS", "Responsive Design"],
     gradient: "from-rose-700 via-pink-600 to-purple-500",
     accent: "#BE185D",
@@ -80,7 +83,7 @@ const liveProjects: PortfolioProject[] = [
     description:
       "A marketplace where students and professionals compare verified messes and doorstep tiffin services with live menus and honest prices — plus a console for kitchens covering QR attendance, member plans, tiffin delivery and accounts.",
     url: "https://dabbik.com/",
-    screenshot: "/images/portfolio/dabbik.jpg",
+    screenshot: "/images/portfolio/dabbik.webp",
     tech: ["Next.js", "PostgreSQL", "QR Attendance", "Tailwind CSS", "Role-based Access"],
     gradient: "from-lime-600 via-green-600 to-emerald-600",
     accent: "#16A34A",
@@ -91,7 +94,7 @@ const liveProjects: PortfolioProject[] = [
     description:
       "A free, MIT-licensed desktop cleaner for macOS and Windows. Purges Xcode DerivedData, npm, Homebrew and Cargo caches, removes app leftovers, uninstalls apps completely and monitors CPU/RAM — native Swift and .NET, with no telemetry.",
     url: "https://worm.clepsydratechnologies.com/",
-    screenshot: "/images/portfolio/worm.jpg",
+    screenshot: "/images/portfolio/worm.webp",
     tech: ["Swift (macOS)", ".NET / C# (Windows)", "MIT Licensed", "No Telemetry"],
     gradient: "from-cyan-700 via-teal-600 to-emerald-500",
     accent: "#0891B2",
@@ -102,7 +105,7 @@ const liveProjects: PortfolioProject[] = [
     description:
       "ORVOPS HMS is part of ORVOPS, Clepsydra Technologies' own ERP and management software suite. This multi-tenant hospital management system serves multiple hospitals from one deployment with isolated data — covering patient records, appointments, billing and role-based staff access behind a secure login.",
     url: "https://hms.orvops.com/",
-    screenshot: "/images/portfolio/hms-orvops.jpg",
+    screenshot: "/images/portfolio/hms-orvops.webp",
     tech: ["Next.js", "PostgreSQL", "Multi-Tenant Architecture", "Tailwind CSS", "Role-based Access"],
     gradient: "from-sky-800 via-blue-700 to-indigo-600",
     accent: "#1D4ED8",
@@ -113,7 +116,7 @@ const liveProjects: PortfolioProject[] = [
     description:
       "Our own ERP and lead-generation platform: sales pipeline, operations and reporting in a single console, with AI assistance and secure role-based sign-in for the whole team.",
     url: "https://erp.clepsydratechnologies.com/",
-    screenshot: "/images/portfolio/clepsydra-erp.jpg",
+    screenshot: "/images/portfolio/clepsydra-erp.webp",
     tech: ["Next.js", "PostgreSQL", "AI-Assisted Workflows", "Tailwind CSS", "JWT Auth"],
     gradient: "from-violet-800 via-purple-700 to-fuchsia-600",
     accent: "#7C3AED",
@@ -180,35 +183,6 @@ const designCategories: DesignCategory[] = [
   },
 ];
 
-function PreviewFrame({ project }: { project: PortfolioProject }) {
-  const frameSrc = project.previewUrl ?? (!project.screenshot ? project.url : undefined);
-
-  if (frameSrc) {
-    return (
-      <LiveFrame
-        url={frameSrc}
-        title={project.title}
-        fallbackScreenshot={project.screenshot}
-      />
-    );
-  }
-
-  if (project.screenshot) {
-    return (
-      <div className="relative w-full aspect-video bg-[#F1F5F9] overflow-hidden">
-        <Image
-          src={project.screenshot}
-          alt={`${project.title} screenshot`}
-          fill
-          className="object-cover object-top"
-          sizes="(max-width: 768px) 100vw, 80vw"
-        />
-      </div>
-    );
-  }
-
-  return <LiveFrame url={project.url} title={project.title} />;
-}
 
 function LiveProjectCard({ project }: { project: PortfolioProject }) {
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -219,7 +193,7 @@ function LiveProjectCard({ project }: { project: PortfolioProject }) {
         <button
           type="button"
           onClick={() => setPreviewOpen(true)}
-          aria-label={`Open ${project.title} preview`}
+          aria-label={`Open preview for ${project.title} (${project.url.replace(/^https?:\/\//, "")})`}
           className="group/preview relative block w-full text-left cursor-pointer"
         >
           {/* Browser Chrome */}
@@ -242,7 +216,7 @@ function LiveProjectCard({ project }: { project: PortfolioProject }) {
             </div>
           </div>
 
-          <PreviewFrame project={project} />
+          <PortfolioPreviewImage project={project} />
 
           <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-brand-navy-deep/90 px-3 py-1.5 font-heading text-xs font-semibold text-white opacity-0 group-hover/preview:opacity-100 transition-opacity">
             <Eye className="size-3.5" />
@@ -270,12 +244,10 @@ function LiveProjectCard({ project }: { project: PortfolioProject }) {
               <Eye className="size-3.5 mr-1" />
               Preview
             </Button>
-            <a href={project.url} target="_blank" rel="noopener noreferrer">
-              <Button size="sm" className="rounded-button font-heading font-semibold bg-brand-navy-deep text-white hover:bg-brand-navy">
+            <Button asChild size="sm" className="rounded-button font-heading font-semibold bg-brand-navy-deep text-white hover:bg-brand-navy"><a href={project.url} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="size-3.5 mr-1" />
                 Live Site
-              </Button>
-            </a>
+              </a></Button>
           </div>
         </div>
       </div>
@@ -352,15 +324,13 @@ function CategoryCard({ category, index }: { category: DesignCategory; index: nu
             </div>
           </div>
 
-          <a href="/#contact">
-            <Button
+          <Button asChild
               variant="outline"
               className="rounded-button font-heading font-semibold w-full border-brand-navy-deep/20 text-brand-navy-deep hover:bg-brand-navy-deep hover:text-white"
-            >
+            ><Link href="/#contact">
               <ArrowRight className="size-4 mr-1.5" />
               Get a Similar Website
-            </Button>
-          </a>
+            </Link></Button>
         </div>
       </div>
     </motion.div>
@@ -431,12 +401,10 @@ export default function PortfolioSection() {
           <p className="font-body text-lg text-muted-foreground max-w-[650px]">
             Websites and platforms delivered for real clients. Click any preview to open it larger, or head straight to the live site.
           </p>
-          <a href="/portfolio" className="mt-6">
-            <Button className="rounded-button bg-brand-gradient text-white font-heading font-semibold shadow-brand-md hover:brightness-110 h-12 px-8 text-base">
+          <Button asChild className="rounded-button bg-brand-gradient text-white font-heading font-semibold shadow-brand-md hover:brightness-110 h-12 px-8 text-base"><Link href="/portfolio" className="mt-6">
               View Full Portfolio
               <ArrowRight className="ml-2 size-4" />
-            </Button>
-          </a>
+            </Link></Button>
         </motion.div>
       </div>
 

@@ -124,7 +124,7 @@ export default function DashboardPage() {
           </p>}
           {owner && pinsFull && <p className="mt-1 text-sm text-muted-foreground">Unpin a post to pin another.</p>}
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Button
             asChild
             className="rounded-button bg-brand-gradient text-white font-heading font-semibold shadow-brand-md hover:brightness-110"
@@ -170,7 +170,7 @@ export default function DashboardPage() {
             <p className="font-body text-sm text-muted-foreground mb-6">
               Create your first blog post using AI or write it manually.
             </p>
-            <div className="flex gap-3 justify-center">
+            <div className="flex flex-wrap justify-center gap-3">
               <Button
                 asChild
                 className="rounded-button bg-brand-gradient text-white font-heading font-semibold shadow-brand-md hover:brightness-110"

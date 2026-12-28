@@ -1,6 +1,4 @@
-"use client";
-
-import StackIcon from "tech-stack-icons";
+import Image from "next/image";
 
 const techStack = [
   { name: "React", icon: "react" },
@@ -23,7 +21,7 @@ export default function TechStack() {
           key={tech.name}
           className="inline-flex items-center gap-2 font-body text-sm font-medium text-brand-navy bg-white border border-[#E5EAF4] rounded-pill px-4 py-2 shadow-brand-sm hover:shadow-brand-md hover:border-brand-blue/30 transition-all duration-200"
         >
-          <StackIcon name={tech.icon} className="size-4 shrink-0" />
+          <Image src={`/images/tech/${tech.icon}.svg`} alt="" width={16} height={16} className="shrink-0" />
           {tech.name}
         </span>
       ))}

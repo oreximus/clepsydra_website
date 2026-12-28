@@ -15,9 +15,10 @@ const mimeByExt: Record<string, string> = {
 
 export async function GET(
   _request: Request,
-  { params }: { params: { slug: string } },
+  { params }: { params: Promise<{ slug: string }> },
 ) {
-  const row = await getPublishedPostBySlug(params.slug);
+  const { slug } = await params;
+  const row = await getPublishedPostBySlug(slug);
   if (!row || !row.cover_image) {
     return new Response(null, { status: 404 });
   }
@@ -41,8 +42,8 @@ export async function GET(
 
   const safeName = path.basename(row.cover_image);
   const candidates = [
-    path.join(process.cwd(), "public", "content", "blog", params.slug, safeName),
-    path.join(process.cwd(), "content", "blog", params.slug, safeName),
+    path.join(process.cwd(), "public", "content", "blog", slug, safeName),
+    path.join(process.cwd(), "content", "blog", slug, safeName),
   ];
 
   for (const filePath of candidates) {

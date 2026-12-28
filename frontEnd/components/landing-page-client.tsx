@@ -32,20 +32,7 @@ import { ServiceQueryModal } from "@/components/service-query-modal";
 import { Navbar } from "@/components/navbar";
 import { OrvopsShowcase } from "@/components/orvops-showcase";
 import PortfolioSection from "@/components/portfolio-section";
-import dynamic from "next/dynamic";
-
-const TechStackSection = dynamic(() => import("@/components/tech-stack"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex flex-wrap justify-center gap-3">
-      {["React", "Next.js", "TypeScript", "Node.js", "Python", "Tailwind CSS", "PostgreSQL", "Docker", "AWS", "Figma"].map((t) => (
-        <span key={t} className="inline-flex items-center gap-2 font-body text-sm font-medium text-brand-navy bg-white border border-[#E5EAF4] rounded-pill px-4 py-2 shadow-brand-sm">
-          {t}
-        </span>
-      ))}
-    </div>
-  ),
-});
+import TechStackSection from "@/components/tech-stack";
 
 const container = {
   hidden: { opacity: 0 },
@@ -246,20 +233,16 @@ export default function LandingPageClient() {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <a href="#contact">
-                  <Button className="group rounded-button bg-white text-brand-navy font-heading font-semibold h-12 px-8 text-base shadow-brand-md hover:bg-brand-sky-light hover:text-white transition-all duration-300 w-full sm:w-auto">
+                <Button asChild className="group rounded-button bg-white text-brand-navy font-heading font-semibold h-12 px-8 text-base shadow-brand-md hover:bg-brand-sky-light hover:text-white transition-all duration-300 w-full sm:w-auto"><a href="#contact">
                     Start Your Project
                     <ArrowRight className="ml-2 size-4 group-hover:translate-x-1 transition-transform duration-300" />
-                  </Button>
-                </a>
-                <Link href="/portfolio">
-                  <Button
+                  </a></Button>
+                <Button asChild
                     variant="outline"
                     className="rounded-button border-white/20 text-white bg-white/5 backdrop-blur-sm hover:bg-white/15 hover:text-white h-12 px-8 text-base font-heading font-semibold transition-all duration-300 w-full sm:w-auto"
-                  >
+                  ><Link href="/portfolio">
                     View Our Work
-                  </Button>
-                </Link>
+                  </Link></Button>
               </div>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-10 text-sm text-white/50 font-body">
                 <span className="flex items-center gap-1.5">
@@ -584,20 +567,16 @@ export default function LandingPageClient() {
                 Join us and experience the perfect blend of timeless precision and modern technology.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <a href="#contact">
-                  <Button className="rounded-button bg-white text-brand-navy font-heading font-semibold h-12 px-8 text-base shadow-brand-md hover:bg-brand-sky-light hover:text-white transition-all duration-200 w-full sm:w-auto">
+                <Button asChild className="rounded-button bg-white text-brand-navy font-heading font-semibold h-12 px-8 text-base shadow-brand-md hover:bg-brand-sky-light hover:text-white transition-all duration-200 w-full sm:w-auto"><a href="#contact">
                     Start Your Project
                     <ArrowRight className="ml-2 size-4" />
-                  </Button>
-                </a>
-                <a href="https://www.orvops.com/demo" target="_blank" rel="noopener noreferrer">
-                  <Button
+                  </a></Button>
+                <Button asChild
                     variant="outline"
                     className="rounded-button border-white text-white bg-transparent hover:bg-white/10 hover:text-white h-12 px-8 text-base font-heading font-semibold w-full sm:w-auto"
-                  >
+                  ><a href="https://www.orvops.com/demo" target="_blank" rel="noopener noreferrer">
                     Schedule an ORVOPS Demo
-                  </Button>
-                </a>
+                  </a></Button>
               </div>
               <p className="font-body text-sm text-white/60 mt-6">
                 Free consultation. Custom solutions. Expert support.

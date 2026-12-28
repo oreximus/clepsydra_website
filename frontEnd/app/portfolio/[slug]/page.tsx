@@ -7,7 +7,7 @@ import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import { portfolioCaseStudies } from "@/lib/portfolio-case-studies";
 
-type PageProps = { params: { slug: string } };
+type PageProps = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return portfolioCaseStudies.map(({ slug }) => ({ slug }));
@@ -15,11 +15,12 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const project = portfolioCaseStudies.find(({ slug }) => slug === params.slug);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const project = portfolioCaseStudies.find((study) => study.slug === slug);
   if (!project) return {};
 
-  const url = `https://clepsydratechnologies.com/portfolio/${project.slug}`;
+  const url = `https://www.clepsydratechnologies.com/portfolio/${project.slug}`;
   const title = `${project.name} | ${project.title} Case Study`;
 
   return {
@@ -42,19 +43,20 @@ export function generateMetadata({ params }: PageProps): Metadata {
   };
 }
 
-export default function PortfolioCaseStudyPage({ params }: PageProps) {
-  const project = portfolioCaseStudies.find(({ slug }) => slug === params.slug);
+export default async function PortfolioCaseStudyPage({ params }: PageProps) {
+  const { slug } = await params;
+  const project = portfolioCaseStudies.find((study) => study.slug === slug);
   if (!project) notFound();
 
-  const url = `https://clepsydratechnologies.com/portfolio/${project.slug}`;
+  const url = `https://www.clepsydratechnologies.com/portfolio/${project.slug}`;
   const schema = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: `${project.name} – ${project.title}`,
     description: project.description,
     mainEntityOfPage: url,
-    image: project.images.map(({ src }) => `https://clepsydratechnologies.com${src}`),
-    author: { "@type": "Organization", name: "Clepsydra Technologies", url: "https://clepsydratechnologies.com" },
+    image: project.images.map(({ src }) => `https://www.clepsydratechnologies.com${src}`),
+    author: { "@type": "Organization", name: "Clepsydra Technologies", url: "https://www.clepsydratechnologies.com" },
   };
 
   return (

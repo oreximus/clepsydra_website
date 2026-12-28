@@ -187,16 +187,14 @@ export default function ManagementSoftwareClient() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3.5">
-                  <a
+                  <Button asChild className="rounded-button bg-white text-brand-navy hover:bg-brand-sky-light hover:text-white font-heading font-semibold h-12 px-7 text-sm sm:text-base shadow-brand-md transition-all duration-200"><a
                     href="https://www.orvops.com/"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Button className="rounded-button bg-white text-brand-navy hover:bg-brand-sky-light hover:text-white font-heading font-semibold h-12 px-7 text-sm sm:text-base shadow-brand-md transition-all duration-200">
                       Visit orvops.com
                       <ArrowUpRight className="ml-1.5 size-4" />
-                    </Button>
-                  </a>
+                    </a></Button>
                   <Button
                     type="button"
                     variant="outline"
@@ -287,13 +285,13 @@ export default function ManagementSoftwareClient() {
               </p>
             </InView>
 
-            <div className="grid gap-8 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
               {verticals.map((v, idx) => {
                 const Icon = v.icon;
                 return (
-                  <InView key={v.name} delay={idx * 0.06} className="h-full">
+                  <InView key={v.name} delay={idx * 0.06} className="h-full min-w-0">
                     <div className="h-full rounded-2xl border border-[#E5EAF4] bg-white p-7 shadow-brand-sm hover:shadow-brand-md transition-all duration-200 flex flex-col">
-                      <div className="flex items-start justify-between gap-4 mb-5">
+                      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
                         <div className="flex items-center gap-3.5 min-w-0">
                           <div className="size-12 rounded-xl bg-[#EEF6FD] text-brand-blue flex items-center justify-center shrink-0">
                             <Icon className="size-5" aria-hidden="true" />
@@ -333,30 +331,26 @@ export default function ManagementSoftwareClient() {
                       </ul>
 
                       <div className="flex flex-wrap items-center gap-2.5 pt-5 border-t border-[#E5EAF4]">
-                        <a
+                        <Button asChild className="rounded-button bg-brand-gradient text-white hover:brightness-110 font-heading text-xs sm:text-sm font-semibold shadow-brand-sm"><a
                           href={v.productUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <Button className="rounded-button bg-brand-gradient text-white hover:brightness-110 font-heading text-xs sm:text-sm font-semibold shadow-brand-sm">
                             View on ORVOPS
                             <ArrowUpRight className="ml-1.5 size-4" />
-                          </Button>
-                        </a>
+                          </a></Button>
                         {v.liveUrl && (
-                          <a
+                          <Button asChild
+                              variant="outline"
+                              className="rounded-button border-[#D0D7E6] text-brand-navy-deep hover:bg-surface-off font-heading text-xs sm:text-sm font-semibold"
+                            ><a
                             href={v.liveUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            <Button
-                              variant="outline"
-                              className="rounded-button border-[#D0D7E6] text-brand-navy-deep hover:bg-surface-off font-heading text-xs sm:text-sm font-semibold"
-                            >
                               Live App
                               <ExternalLink className="ml-1.5 size-3.5 text-brand-blue" />
-                            </Button>
-                          </a>
+                            </a></Button>
                         )}
                         <Button
                           type="button"
@@ -438,19 +432,17 @@ export default function ManagementSoftwareClient() {
               >
                 Request ERP Deployment
               </Button>
-              <a
+              <Button asChild
+                  variant="outline"
+                  className="rounded-button border-white/30 text-white bg-white/5 hover:bg-white/15 hover:text-white font-heading font-semibold h-12 px-8 text-base w-full sm:w-auto"
+                ><a
                 href="https://www.orvops.com/demo"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Button
-                  variant="outline"
-                  className="rounded-button border-white/30 text-white bg-white/5 hover:bg-white/15 hover:text-white font-heading font-semibold h-12 px-8 text-base w-full sm:w-auto"
-                >
                   Book Demo on orvops.com
                   <ArrowUpRight className="ml-1.5 size-4" />
-                </Button>
-              </a>
+                </a></Button>
             </div>
           </div>
         </section>

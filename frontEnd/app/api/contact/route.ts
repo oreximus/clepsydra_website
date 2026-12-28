@@ -1,5 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import nodemailer from "clepsydra-mailer";
+import { z } from "zod";
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().max(254).pipe(z.email()),
+  phone: z.string().trim().max(40).optional(),
+  subject: z.string().trim().min(1).max(200),
+  message: z.string().trim().min(1).max(5000),
+});
 
 function escapeHtml(value: unknown) {
   return String(value ?? "")
@@ -12,15 +21,14 @@ function escapeHtml(value: unknown) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, phone, subject, message } = await request.json();
-
-    // Validate required fields
-    if (!name || !email || !subject || !message) {
+    const result = contactSchema.safeParse(await request.json().catch(() => null));
+    if (!result.success) {
       return NextResponse.json(
-        { error: "Missing required fields" },
+        { error: "Enter a valid email and complete the required fields." },
         { status: 400 },
       );
     }
+    const { name, email, phone, subject, message } = result.data;
 
     if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
       console.error("Missing environment variables");
@@ -50,6 +58,7 @@ export async function POST(request: NextRequest) {
     const businessEmailOptions = {
       from: process.env.GMAIL_USER,
       to: "clepsydratechnologies@gmail.com",
+      replyTo: { name, address: email },
       subject: `New Contact Form Submission: ${mailSubject}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -116,9 +125,13 @@ export async function POST(request: NextRequest) {
       `,
     };
 
-    // Send both emails
     await transporter.sendMail(businessEmailOptions);
-    await transporter.sendMail(customerEmailOptions);
+    try {
+      await transporter.sendMail(customerEmailOptions);
+    } catch {
+      // The enquiry is already delivered. A failed acknowledgement must not ask the visitor to retry.
+      console.warn("Contact acknowledgement delivery failed.");
+    }
 
     return NextResponse.json(
       { message: "Email sent successfully" },

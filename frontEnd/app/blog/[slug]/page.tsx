@@ -24,7 +24,7 @@ function articleModifiedDate(updatedAt: string | undefined, publishedAt: string)
 }
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export const dynamic = "force-dynamic";
@@ -32,7 +32,8 @@ export const dynamic = "force-dynamic";
 const getPost = cache(async (slug: string) => getPublishedPostBySlug(slug));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const row = await getPost(params.slug);
+  const { slug } = await params;
+  const row = await getPost(slug);
   if (!row) return { title: "Not Found" };
   const post = rowToBlogPost(row);
 
@@ -114,7 +115,8 @@ async function RelatedPosts({ slug }: { slug: string }) {
 }
 
 export default async function BlogPostPage({ params }: Props) {
-  const row = await getPost(params.slug);
+  const { slug } = await params;
+  const row = await getPost(slug);
   if (!row) notFound();
   const post = rowToBlogPost(row);
 
@@ -136,7 +138,7 @@ export default async function BlogPostPage({ params }: Props) {
             <ArticleContent post={post} updatedAt={row.updated_at} />
           </article>
 
-          <RelatedPosts slug={params.slug} />
+          <RelatedPosts slug={slug} />
         </div>
       </main>
 

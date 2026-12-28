@@ -21,10 +21,10 @@ const inter = Inter({
   weight: ["300", "400", "500", "600"],
 });
 
-const baseUrl = "https://clepsydratechnologies.com";
+import { SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(baseUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Clepsydra Technologies — Software Services & ORVOPS ERP Suite",
     template: "%s — Clepsydra Technologies",
@@ -35,27 +35,25 @@ export const metadata: Metadata = {
     icon: [
       { url: "/favicon.ico?v=2", sizes: "any" },
       { url: "/favicon-32x32.png?v=2", sizes: "32x32", type: "image/png" },
-      { url: "/images/logo-icon-transparent.png?v=2", type: "image/png" },
     ],
     shortcut: "/favicon.ico?v=2",
     apple: [
       { url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" },
     ],
   },
-  alternates: {
-    canonical: baseUrl,
-  },
   openGraph: {
     title: "Clepsydra Technologies — Timeless Precision, Modern Solutions",
     description:
       "Clepsydra Technologies delivers timeless precision through modern software solutions for web, mobile, AI automation, data analytics, and more.",
-    url: baseUrl,
+    url: SITE_URL,
     siteName: "Clepsydra Technologies",
     type: "website",
+    images: [SOCIAL_IMAGE],
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
+    images: [SOCIAL_IMAGE.url],
     title: "Clepsydra Technologies — Timeless Precision, Modern Solutions",
     description:
       "Clepsydra Technologies delivers timeless precision through modern software solutions for web, mobile, AI automation, data analytics, and more.",

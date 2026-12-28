@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/site";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
     url: "https://www.clepsydratechnologies.com/blog",
     siteName: "Clepsydra Technologies",
     type: "website",
+    images: [SOCIAL_IMAGE],
     locale: "en_US",
   },
   alternates: {
@@ -27,6 +29,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    images: [SOCIAL_IMAGE.url],
     title: "Blog — Clepsydra Technologies",
     description:
       "Insights, tutorials, and stories from Clepsydra Technologies on software development, technology trends, and digital product building.",
@@ -119,7 +122,7 @@ async function PostList({ searchParams }: { searchParams: BlogSearch }) {
   );
 }
 
-export default function BlogPage({ searchParams }: { searchParams: BlogSearch }) {
+export default async function BlogPage({ searchParams }: { searchParams: Promise<BlogSearch> }) {
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
@@ -138,7 +141,7 @@ export default function BlogPage({ searchParams }: { searchParams: BlogSearch })
           </div>
 
           <Suspense fallback={null}>
-            <PostList searchParams={searchParams} />
+            <PostList searchParams={await searchParams} />
           </Suspense>
         </div>
       </main>

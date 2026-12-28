@@ -116,13 +116,13 @@ export function Footer() {
                   alt="Clepsydra Technologies"
                   width={52}
                   height={52}
-                  className="size-[52px]"
+                  className="size-[52px] shrink-0"
                 />
-                <div>
+                <div className="flex min-w-0 flex-wrap justify-center gap-x-1.5 md:justify-start">
                   <span className="font-heading font-bold text-white text-xl">
                     Clepsydra
                   </span>
-                  <span className="font-heading font-bold text-brand-sky text-xl ml-1.5">
+                  <span className="font-heading font-bold text-brand-sky text-xl">
                     Technologies
                   </span>
                 </div>
