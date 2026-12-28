@@ -3,12 +3,12 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { initUsersTable, findUserByEmail } from "./db";
 
-// Derive origin from proxy headers when NEXTAUTH_URL is unset or left on localhost.
-if (
-  !process.env.NEXTAUTH_URL ||
-  /localhost|127\.0\.0\.1/.test(process.env.NEXTAUTH_URL)
-) {
-  process.env.AUTH_TRUST_HOST = "true";
+// Vercel env can leave NEXTAUTH_URL on localhost; pin the deployed origin explicitly.
+if (process.env.VERCEL === "1") {
+  process.env.NEXTAUTH_URL =
+    process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "https://www.clepsydratechnologies.com";
 }
 
 export const authOptions: NextAuthOptions = {
