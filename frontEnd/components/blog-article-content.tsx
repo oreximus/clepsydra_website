@@ -3,7 +3,8 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Clock, User, Tag } from "lucide-react";
+import { ArrowLeft, Clock, Phone, User, Tag } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 
 interface PostData {
@@ -101,6 +102,26 @@ export function BlogArticleContent({ post }: { post: PostData }) {
       <motion.div variants={sectionVariants} className="max-w-none">
         <MarkdownRenderer content={post.content} />
       </motion.div>
+
+      <motion.section
+        variants={sectionVariants}
+        className="mt-12 rounded-xl border border-[#E5EAF4] bg-surface-off p-6 sm:p-8"
+      >
+        <h2 className="font-heading text-2xl font-bold text-brand-navy-deep">
+          Talk to our software team
+        </h2>
+        <p className="mt-2 text-muted-foreground">
+          Tell us what you need built or which workflow you want to improve.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Button asChild className="rounded-button bg-brand-gradient font-semibold text-white hover:brightness-110">
+            <a href="tel:+919479946909"><Phone aria-hidden="true" className="size-4" /> Call +91 94799 46909</a>
+          </Button>
+          <Button asChild variant="outline" className="rounded-button font-semibold">
+            <Link href="/#contact">Request a consultation</Link>
+          </Button>
+        </div>
+      </motion.section>
 
       <motion.div
         variants={sectionVariants}

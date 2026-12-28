@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!row) return { title: "Not Found" };
   const post = rowToBlogPost(row);
 
-  const url = `https://clepsydratechnologies.com/blog/${post.slug}`;
+  const url = `https://www.clepsydratechnologies.com/blog/${post.slug}`;
 
   return {
     title: `${post.title} — Clepsydra Blog`,

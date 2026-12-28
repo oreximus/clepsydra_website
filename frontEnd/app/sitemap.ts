@@ -3,7 +3,7 @@ import { getAllPublishedPosts } from "@/lib/db";
 import { portfolioCaseStudies } from "@/lib/portfolio-case-studies";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://clepsydratechnologies.com";
+  const baseUrl = "https://www.clepsydratechnologies.com";
 
   const staticPages: MetadataRoute.Sitemap = [
     {

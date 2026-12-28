@@ -13,13 +13,13 @@ export const metadata: Metadata = {
     title: "Blog — Clepsydra Technologies",
     description:
       "Insights, tutorials, and stories from Clepsydra Technologies on software development, technology trends, and digital product building.",
-    url: "https://clepsydratechnologies.com/blog",
+    url: "https://www.clepsydratechnologies.com/blog",
     siteName: "Clepsydra Technologies",
     type: "website",
     locale: "en_US",
   },
   alternates: {
-    canonical: "https://clepsydratechnologies.com/blog",
+    canonical: "https://www.clepsydratechnologies.com/blog",
   },
   twitter: {
     card: "summary_large_image",
