@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useBlogRole } from "@/components/dashboard/blog-role";
+import { canPublish } from "@/lib/blog-roles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -14,8 +16,10 @@ import {
   Loader2,
   FileText,
   Sparkles,
+  Pin,
+  PinOff,
 } from "lucide-react";
-import { parseTags } from "@/lib/blog";
+import { isPublicPost, MAX_PINNED_POSTS, parsePostPin, parseTags } from "@/lib/blog";
 
 interface Post {
   id: number;
@@ -27,14 +31,21 @@ interface Post {
   published: number;
   created_at: string;
   updated_at: string;
+  scheduled_at: string | null;
+  users?: { name: string };
 }
 
 export default function DashboardPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
+  const role = useBlogRole();
+  const owner = role === "owner";
+  const [scheduledOnly, setScheduledOnly] = useState(false);
   const router = useRouter();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [pinning, setPinning] = useState<string | null>(null);
+  const [pinError, setPinError] = useState("");
 
   useEffect(() => {
     if (status === "unauthenticated") router.push("/auth/login");
@@ -62,6 +73,27 @@ export default function DashboardPage() {
     setDeleting(null);
   }
 
+  async function handlePin(post: Post) {
+    setPinning(post.slug);
+    setPinError("");
+    try {
+      const res = await fetch("/api/blog/pin", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: post.slug, pinned: !parsePostPin(post.tags) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not update the pin");
+      setPosts((items) => items.map((item) =>
+        item.slug === post.slug ? { ...item, tags: data.tags } : item,
+      ));
+    } catch (error) {
+      setPinError(error instanceof Error ? error.message : "Could not update the pin");
+    } finally {
+      setPinning(null);
+    }
+  }
+
   if (status === "loading" || loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -70,16 +102,27 @@ export default function DashboardPage() {
     );
   }
 
+  const scheduledPosts = posts
+    .filter((post) => post.published && post.scheduled_at && !isPublicPost(post))
+    .sort((a, b) => Date.parse(a.scheduled_at!) - Date.parse(b.scheduled_at!));
+  const visiblePosts = scheduledOnly ? scheduledPosts : posts;
+  const pinnedCount = posts.filter((post) => isPublicPost(post) && parsePostPin(post.tags)).length;
+  const pinsFull = pinnedCount >= MAX_PINNED_POSTS;
+
   return (
-    <div className="p-8 max-w-5xl">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 sm:p-8 max-w-5xl">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-bold text-brand-navy-deep">
-            My Posts
+            {owner ? "Blog Posts" : "My Posts"}
           </h1>
           <p className="font-body text-sm text-muted-foreground mt-1">
             {posts.length} {posts.length === 1 ? "post" : "posts"} total
           </p>
+          {owner && <p className="mt-1 text-sm font-medium text-brand-blue">
+            {pinnedCount} of {MAX_PINNED_POSTS} pinned
+          </p>}
+          {owner && pinsFull && <p className="mt-1 text-sm text-muted-foreground">Unpin a post to pin another.</p>}
         </div>
         <div className="flex gap-3">
           <Button
@@ -104,7 +147,20 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {posts.length === 0 ? (
+      <div className="mb-5 flex flex-wrap gap-2" aria-label="Filter blog posts">
+        <Button type="button" size="sm" variant={scheduledOnly ? "outline" : "default"} aria-pressed={!scheduledOnly} onClick={() => setScheduledOnly(false)}>
+          All posts
+        </Button>
+        <Button type="button" size="sm" variant={scheduledOnly ? "default" : "outline"} aria-pressed={scheduledOnly} onClick={() => setScheduledOnly(true)}>
+          Scheduler ({scheduledPosts.length})
+        </Button>
+        {owner && <Button asChild size="sm" variant="outline"><Link href="/dashboard/team">Manage Blog Team</Link></Button>}
+      </div>
+      {pinError && <p role="alert" className="mb-4 text-sm text-red-600">{pinError}</p>}
+
+      {scheduledOnly && visiblePosts.length === 0 ? (
+        <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">No posts scheduled.</p>
+      ) : visiblePosts.length === 0 ? (
         <Card className="border-dashed border-2 border-[#E5EAF4] shadow-none">
           <CardContent className="p-12 text-center">
             <FileText className="size-10 text-muted-foreground/40 mx-auto mb-4" />
@@ -139,7 +195,11 @@ export default function DashboardPage() {
         </Card>
       ) : (
         <div className="space-y-4">
-          {posts.map((post) => (
+          {visiblePosts.map((post) => {
+            const live = isPublicPost(post);
+            const scheduled = Boolean(post.published && post.scheduled_at && !live);
+            const mayEdit = !post.published || canPublish(role);
+            return (
             <Card
               key={post.slug}
               className="border-[#E5EAF4] shadow-brand-sm rounded-card bg-white"
@@ -150,24 +210,30 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-2 mb-1">
                       <span
                         className={`inline-block w-2 h-2 rounded-full ${
-                          post.published
+                          live
                             ? "bg-green-500"
                             : "bg-yellow-400"
                         }`}
                       />
                       <span className="font-body text-xs text-muted-foreground">
-                        {post.published ? "Published" : "Draft"}
+                        {live ? "Published" : scheduled ? "Scheduled" : "Draft"}
                       </span>
+                      {Boolean(live && parsePostPin(post.tags)) && (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-blue">
+                          <Pin aria-hidden="true" className="size-3" /> Pinned
+                        </span>
+                      )}
                       <span className="text-muted-foreground">·</span>
                       <span className="font-body text-xs text-muted-foreground">
-                        {new Date(post.updated_at).toLocaleDateString()}
+                        {scheduled && post.scheduled_at
+                          ? new Date(post.scheduled_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+                          : new Date(post.updated_at).toLocaleDateString()}
                       </span>
                     </div>
-                    <Link href={`/blog/${post.slug}`} target="_blank">
-                      <h2 className="font-heading text-lg font-semibold text-brand-navy-deep hover:text-brand-blue transition-colors">
-                        {post.title}
-                      </h2>
-                    </Link>
+                    <h2 className="font-heading text-lg font-semibold text-brand-navy-deep">
+                      {live ? <Link href={`/blog/${post.slug}`} target="_blank">{post.title}</Link> : post.title}
+                    </h2>
+                    {owner && post.users?.name && <p className="text-xs text-muted-foreground">{post.users.name}</p>}
                     {post.excerpt && (
                       <p className="font-body text-sm text-muted-foreground mt-1 line-clamp-2">
                         {post.excerpt}
@@ -190,7 +256,26 @@ export default function DashboardPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-1 flex-shrink-0">
-                    <Button
+                    {owner && live && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="rounded-button text-brand-blue"
+                        onClick={() => handlePin(post)}
+                        disabled={pinning !== null || (pinsFull && !parsePostPin(post.tags))}
+                        aria-label={`${parsePostPin(post.tags) ? "Unpin" : "Pin"} ${post.title}`}
+                        title={parsePostPin(post.tags) ? "Unpin post" : "Pin post"}
+                      >
+                        {pinning === post.slug ? (
+                          <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                        ) : parsePostPin(post.tags) ? (
+                          <PinOff aria-hidden="true" className="size-4" />
+                        ) : (
+                          <Pin aria-hidden="true" className="size-4" />
+                        )}
+                      </Button>
+                    )}
+                    {mayEdit && (<Button
                       asChild
                       variant="ghost"
                       size="sm"
@@ -203,8 +288,8 @@ export default function DashboardPage() {
                       >
                         <Edit3 className="size-4" />
                       </Link>
-                    </Button>
-                    <Button
+                    </Button>)}
+                    {live && (<Button
                       asChild
                       variant="ghost"
                       size="sm"
@@ -219,8 +304,8 @@ export default function DashboardPage() {
                       >
                         <ExternalLink className="size-4" />
                       </Link>
-                    </Button>
-                    <Button
+                    </Button>)}
+                    {mayEdit && (<Button
                       variant="ghost"
                       size="sm"
                       className="rounded-button text-red-500 hover:text-red-600 hover:bg-red-50"
@@ -234,12 +319,13 @@ export default function DashboardPage() {
                       ) : (
                         <Trash2 className="size-4" />
                       )}
-                    </Button>
+                    </Button>)}
                   </div>
                 </div>
               </CardContent>
             </Card>
-          ))}
+          );
+          })}
         </div>
       )}
     </div>

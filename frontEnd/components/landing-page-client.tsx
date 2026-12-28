@@ -179,6 +179,22 @@ export default function LandingPageClient() {
   const [selectedSubService, setSelectedSubService] = useState<string | undefined>(undefined);
   const [modalOpen, setModalOpen] = useState(false);
 
+  const [playHeroVideo, setPlayHeroVideo] = useState(false);
+
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData || !window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches) return;
+
+    let timer: number | undefined;
+    const loadVideo = () => { timer = window.setTimeout(() => setPlayHeroVideo(true), 1800); };
+    if (document.readyState === "complete") loadVideo();
+    else window.addEventListener("load", loadVideo, { once: true });
+    return () => {
+      window.removeEventListener("load", loadVideo);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   const handleRequestErp = (productName: string) => {
     setSelectedService("ERP & Management Software");
     setSelectedSubService(productName);
@@ -193,7 +209,7 @@ export default function LandingPageClient() {
         {/* ===== HERO SECTION ===== */}
         <section className="relative min-h-screen flex items-center overflow-hidden bg-hero-gradient">
           {/* Video Background */}
-          <video
+          {playHeroVideo && <video
             autoPlay
             muted
             loop
@@ -201,13 +217,13 @@ export default function LandingPageClient() {
             className="absolute inset-0 w-full h-full object-cover"
           >
             <source src="/videos/hero_section_vid.mp4" type="video/mp4" />
-          </video>
+          </video>}
           {/* Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-brand-navy-deep/90 via-brand-navy-deep/70 to-brand-navy-deep/80" />
           {/* Subtle grid pattern */}
           <div className="absolute inset-0 opacity-[0.025] bg-[linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] bg-[size:60px_60px]" />
           <Image
-            src="/images/logo-icon-transparent.png"
+            src="/images/logo-icon-transparent.webp"
             alt=""
             width={400}
             height={400}
@@ -501,7 +517,7 @@ export default function LandingPageClient() {
                     <div className="relative mb-6">
                       <div className="size-32 rounded-full overflow-hidden ring-4 ring-brand-blue/10 group-hover:ring-brand-blue/25 transition-all duration-300">
                         <Image
-                          src="/images/team/namans_pic.jpg"
+                          src="/images/team/namans_pic.webp"
                           alt="Naman Namdev"
                           width={256}
                           height={256}

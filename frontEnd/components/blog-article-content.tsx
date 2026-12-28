@@ -1,18 +1,18 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
   Clock,
   ExternalLink,
-  PenLine,
   Phone,
   Tag,
   User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BlogCopyButton } from "@/components/blog-copy-button";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import type { BlogLink } from "@/lib/blog";
 
@@ -35,7 +35,7 @@ function readingTime(text: string): string {
   return `${min} min read`;
 }
 
-const sectionVariants = {
+const sectionVariants: Variants = {
   hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
@@ -69,25 +69,31 @@ export function BlogArticleContent({ post }: { post: PostData }) {
             <Clock className="size-3.5" />
             {readingTime(post.content)}
           </span>
-          <span>
+          <time dateTime={post.date}>
             {new Date(post.date).toLocaleDateString("en-US", {
               year: "numeric",
               month: "long",
               day: "numeric",
             })}
-          </span>
+          </time>
+          <BlogCopyButton
+            label="Copy article link"
+            getText={() => new URL(`/blog/${post.slug}`, window.location.origin).href}
+            className="h-8 gap-1.5 text-xs font-medium text-brand-blue"
+          />
         </div>
 
         {post.tags.length > 0 && (
           <motion.div variants={sectionVariants} className="flex flex-wrap gap-2">
             {post.tags.map((tag) => (
-              <span
+              <Link
                 key={tag}
+                href={`/blog?topic=${encodeURIComponent(tag)}`}
                 className="inline-flex items-center gap-1 font-body text-xs font-medium text-brand-blue bg-[#EEF6FD] px-3 py-1.5 rounded-full"
               >
                 <Tag className="size-3" />
                 {tag}
-              </span>
+              </Link>
             ))}
           </motion.div>
         )}
@@ -110,7 +116,7 @@ export function BlogArticleContent({ post }: { post: PostData }) {
       )}
 
       <motion.div variants={sectionVariants} className="max-w-none">
-        <MarkdownRenderer content={post.content} />
+        <MarkdownRenderer content={post.content} article />
       </motion.div>
 
       {post.links && post.links.length > 0 && (
@@ -163,30 +169,6 @@ export function BlogArticleContent({ post }: { post: PostData }) {
           </Button>
         </div>
       </motion.section>
-
-      <motion.div
-        variants={sectionVariants}
-        className="mt-12 rounded-2xl bg-brand-navy-deep p-6 md:p-8 text-white"
-      >
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <p className="font-heading text-lg font-bold">
-              Have expertise worth sharing?
-            </p>
-            <p className="font-body text-sm text-white/80 mt-1">
-              Join the Clepsydra Blog and publish your ideas with an author
-              byline.
-            </p>
-          </div>
-          <Link
-            href="/join"
-            className="inline-flex items-center justify-center gap-2 rounded-button bg-white text-brand-navy-deep font-heading text-sm font-semibold px-5 py-3 hover:bg-brand-sky-light transition-colors flex-shrink-0"
-          >
-            <PenLine className="size-4" />
-            Join Blog
-          </Link>
-        </div>
-      </motion.div>
 
       <motion.div
         variants={sectionVariants}

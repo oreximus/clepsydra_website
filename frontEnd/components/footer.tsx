@@ -25,7 +25,6 @@ const company = [
   { label: "ORVOPS Website", href: "https://www.orvops.com/" },
   { label: "Portfolio", href: "/portfolio" },
   { label: "Blog", href: "/blog" },
-  { label: "Join Blog", href: "/join" },
   { label: "About Us", href: "/#about" },
   { label: "Explore", href: "/clepsydra_links" },
 ];
@@ -113,7 +112,7 @@ export function Footer() {
             <div className="flex flex-col md:items-start md:text-left max-md:items-center max-md:text-center">
               <div className="flex items-center gap-3">
                 <Image
-                  src="/images/logo-icon-transparent.png"
+                  src="/images/logo-icon-transparent.webp"
                   alt="Clepsydra Technologies"
                   width={52}
                   height={52}

@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireBlogAccess } from "@/lib/blog-access";
 import { type NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import {
@@ -7,13 +6,15 @@ import {
   getPostBySlug,
   updatePost,
 } from "@/lib/db";
-import { serializePostMeta } from "@/lib/blog";
+import { canManagePost, canPublish } from "@/lib/blog-roles";
+import { isPublicPost, serializePostMeta } from "@/lib/blog";
 import { resolveCoverImage } from "@/lib/storage";
 
 export async function POST(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const access = await requireBlogAccess();
+  if (access.response) return access.response;
+  if (!canPublish(access.role)) {
+    return NextResponse.json({ error: "This role can save drafts only." }, { status: 403 });
   }
 
   try {
@@ -27,9 +28,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const userId = Number(session.user.id);
+    const userId = access.userId;
     const existing = await getPostBySlug(slug);
-    if (existing && existing.user_id !== userId) {
+    if (existing && !canManagePost(access.role, userId, existing.user_id)) {
       return NextResponse.json(
         { error: "A post with this slug already exists" },
         { status: 409 },
@@ -41,6 +42,7 @@ export async function POST(request: NextRequest) {
 
     if (existing) {
       await updatePost(
+        existing.user_id,
         slug,
         title,
         excerpt || "",
@@ -48,6 +50,7 @@ export async function POST(request: NextRequest) {
         meta,
         coverUrl || existing.cover_image || "",
         1,
+        isPublicPost(existing) ? existing.scheduled_at : new Date().toISOString(),
       );
     } else {
       await createPost(
@@ -62,6 +65,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    revalidatePath("/sitemap.xml");
     revalidatePath("/blog");
     revalidatePath(`/blog/${slug}`);
     revalidatePath("/blog/[slug]", "page");

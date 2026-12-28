@@ -6,13 +6,13 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { BlogEditor } from "@/components/blog-editor";
+import { BlogEditor, type BlogEditorData } from "@/components/blog-editor";
 import { ArrowLeft, Loader2, Check } from "lucide-react";
-import { parseTags, parseLinks } from "@/lib/blog";
+import { isPublicPost, parseTags, parseLinks } from "@/lib/blog";
 
 export default function EditPostPage() {
   const router = useRouter();
-  const params = useParams();
+  const params = useParams<{ slug: string }>();
   const { data: session, status } = useSession();
   const [post, setPost] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -26,28 +26,17 @@ export default function EditPostPage() {
 
   useEffect(() => {
     if (status !== "authenticated") return;
-    fetch("/api/blog/list")
-      .then((r) => r.json())
-      .then((data) => {
-        const found = (data.posts || []).find(
-          (p: any) => p.slug === params.slug,
-        );
-        if (found) setPost(found);
-        else setError("Post not found");
+    fetch(`/api/blog/list?slug=${encodeURIComponent(params.slug)}`)
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load the post");
+        setPost(data.post);
       })
-      .catch(() => setError("Failed to load post"))
+      .catch((error: Error) => setError(error.message))
       .finally(() => setLoading(false));
   }, [status, params.slug]);
 
-  async function handleSave(data: {
-    title: string;
-    content: string;
-    excerpt: string;
-    tags: string[];
-    links: { label: string; url: string }[];
-    coverImage: string;
-    published: boolean;
-  }) {
+  async function handleSave(data: BlogEditorData) {
     setSaving(true);
     setError("");
     try {
@@ -62,7 +51,8 @@ export default function EditPostPage() {
           tags: data.tags,
           links: data.links,
           coverImage: data.coverImage,
-          published: data.published ? 1 : 0,
+          published: data.published,
+          scheduledAt: data.scheduledAt,
         }),
       });
       if (!res.ok) {
@@ -136,7 +126,8 @@ export default function EditPostPage() {
         initialTitle={post.title}
         initialContent={post.content}
         initialExcerpt={post.excerpt}
-        initialPublished={post.published === 1}
+        initialPublished={isPublicPost(post)}
+        initialScheduledAt={isPublicPost(post) ? null : post.scheduled_at}
         initialTags={parseTags(post.tags)}
         initialLinks={parseLinks(post.tags)}
         initialCoverImage={

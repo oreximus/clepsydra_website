@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, PenLine } from "lucide-react";
+import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/navbar";
 import { BlogCardGrid } from "@/components/blog-card-grid";
 import { BlogListingJsonLd } from "@/components/json-ld";
 import { getAllPublishedPosts } from "@/lib/db";
-import { rowToBlogPost } from "@/lib/blog";
+import { readingMinutes, rowToBlogPost } from "@/lib/blog";
 
 export const metadata: Metadata = {
-  title: "Blog — Clepsydra Technologies",
+  title: "Blog",
   description:
     "Insights, tutorials, and stories from Clepsydra Technologies on software development, technology trends, and digital product building.",
   openGraph: {
@@ -34,25 +35,91 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-async function PostList() {
+type BlogSearch = { q?: string | string[]; topic?: string | string[] };
+
+function searchValue(value?: string | string[]) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+async function PostList({ searchParams }: { searchParams: BlogSearch }) {
   const rows = await getAllPublishedPosts();
-  const posts = rows.map(rowToBlogPost);
+  const posts = rows.map(rowToBlogPost).sort(
+    (a, b) => (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0),
+  );
+  const query = searchValue(searchParams.q).slice(0, 120);
+  const topic = searchValue(searchParams.topic);
+  const searching = Boolean(query || topic);
+  const topics = [...new Set(posts.flatMap((post) => post.tags).concat(topic || []))]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const results = posts.filter((post) => {
+    if (topic && !post.tags.includes(topic)) return false;
+    const searchable = [post.title, post.excerpt, ...post.tags].join(" ").toLowerCase();
+    return terms.every((term) => searchable.includes(term));
+  });
+
   return (
     <>
-      <BlogListingJsonLd
-        posts={posts.map((post) => ({
-          title: post.title,
-          url: `https://www.clepsydratechnologies.com/blog/${post.slug}`,
-          datePublished: post.date,
-          author: post.author,
-        }))}
-      />
-      <BlogCardGrid posts={posts} />
+      {!searching && (
+        <BlogListingJsonLd
+          posts={posts.map((post) => ({
+            title: post.title,
+            url: `https://www.clepsydratechnologies.com/blog/${post.slug}`,
+            datePublished: post.date,
+            author: post.author,
+          }))}
+        />
+      )}
+      <form
+        key={JSON.stringify([query, topic])}
+        action="/blog"
+        role="search"
+        aria-label="Search blog articles"
+        className="mb-8 flex flex-wrap items-end gap-3 rounded-xl border border-[#E5EAF4] bg-surface-off p-4 sm:p-5"
+      >
+        <label className="min-w-0 basis-full flex-1 text-sm font-medium text-brand-navy-deep sm:basis-56">
+          Search articles
+          <input
+            type="search"
+            name="q"
+            defaultValue={query}
+            maxLength={120}
+            placeholder="Search by title or keyword"
+            className="mt-1.5 block h-10 w-full rounded-lg border bg-white px-3 font-normal text-foreground"
+          />
+        </label>
+        {topics.length > 0 && (
+          <label className="min-w-0 flex-1 text-sm font-medium text-brand-navy-deep sm:max-w-60">
+            Topic
+            <select
+              name="topic"
+              defaultValue={topic}
+              className="mt-1.5 block h-10 w-full rounded-lg border bg-white px-3 font-normal text-foreground"
+            >
+              <option value="">All topics</option>
+              {topics.map((value) => <option key={value} value={value}>{value}</option>)}
+            </select>
+          </label>
+        )}
+        <Button type="submit" className="gap-2 rounded-button">
+          <Search aria-hidden="true" className="size-4" /> Search
+        </Button>
+      </form>
+      {searching && (
+        <div className="mb-6 flex items-baseline justify-between gap-4 text-sm">
+          <p className="text-muted-foreground">
+            {results.length} {results.length === 1 ? "article" : "articles"} found
+          </p>
+          <Link href="/blog" className="font-medium text-brand-blue hover:underline">Clear filters</Link>
+        </div>
+      )}
+      <BlogCardGrid posts={results.map(({ content, ...post }) => ({ ...post, minutes: readingMinutes(content) }))} showFeatured={!searching} />
     </>
   );
 }
 
-export default function BlogPage() {
+export default function BlogPage({ searchParams }: { searchParams: BlogSearch }) {
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
@@ -68,41 +135,11 @@ export default function BlogPage() {
               Thoughts on software development, technology trends, and lessons
               from building digital products.
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-              <Link
-                href="/join"
-                className="inline-flex items-center gap-2 rounded-button bg-brand-gradient text-white font-heading text-sm font-semibold px-5 py-2.5 shadow-brand-md hover:brightness-110 transition-all"
-              >
-                <PenLine className="size-4" />
-                Join Blog — Write for Us
-              </Link>
-            </div>
           </div>
 
           <Suspense fallback={null}>
-            <PostList />
+            <PostList searchParams={searchParams} />
           </Suspense>
-
-          <div className="mt-16 mb-8 rounded-2xl border border-[#E5EAF4] bg-surface-off p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-              <div className="section-label mb-3">Contribute</div>
-              <h2 className="font-heading text-2xl font-bold text-brand-navy-deep">
-                Want to publish on Clepsydra Blog?
-              </h2>
-              <p className="font-body text-muted-foreground mt-2 max-w-xl">
-                Share practical engineering, product and technology insights
-                with our readers. Get an author byline and an SEO-optimized
-                article page.
-              </p>
-            </div>
-            <Link
-              href="/join"
-              className="inline-flex items-center justify-center gap-2 rounded-button bg-brand-gradient text-white font-heading text-sm font-semibold px-6 py-3 shadow-brand-md hover:brightness-110 transition-all flex-shrink-0"
-            >
-              Join Blog
-              <ArrowRight className="size-4" />
-            </Link>
-          </div>
         </div>
       </main>
     </div>

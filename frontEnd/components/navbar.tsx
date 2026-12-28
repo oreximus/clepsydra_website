@@ -44,7 +44,7 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto flex h-16 md:h-[72px] items-center justify-between px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
           <Image
-            src="/images/logo-icon-transparent.png"
+            src="/images/logo-icon-transparent.webp"
             alt="Clepsydra Technologies"
             width={40}
             height={40}

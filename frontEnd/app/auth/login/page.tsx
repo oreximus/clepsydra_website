@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -92,16 +91,6 @@ export default function LoginPage() {
               Sign In
             </Button>
           </form>
-
-          <p className="font-body text-sm text-muted-foreground text-center mt-6">
-            Don&apos;t have an account?{" "}
-            <Link
-              href="/auth/register"
-              className="text-brand-blue font-medium hover:underline"
-            >
-              Register
-            </Link>
-          </p>
         </div>
       </Card>
     </div>

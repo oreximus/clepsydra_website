@@ -1,19 +1,17 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireBlogAccess } from "@/lib/blog-access";
 import { type NextRequest, NextResponse } from "next/server";
 import { initPostsTable, createPost, getPostBySlug } from "@/lib/db";
-import { serializePostMeta } from "@/lib/blog";
+import { canPublish } from "@/lib/blog-roles";
+import { scheduledDate, serializePostMeta } from "@/lib/blog";
 import { resolveCoverImage } from "@/lib/storage";
 import { revalidatePath } from "next/cache";
 
 export async function POST(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const access = await requireBlogAccess();
+  if (access.response) return access.response;
 
   try {
-    const { slug, title, excerpt, content, tags, coverImage, links } =
+    const { slug, title, excerpt, content, tags, coverImage, links, published, scheduledAt } =
       await request.json();
 
     if (!slug || !title || !content) {
@@ -21,6 +19,14 @@ export async function POST(request: NextRequest) {
         { error: "slug, title, and content are required" },
         { status: 400 },
       );
+    }
+
+    const schedule = scheduledDate(scheduledAt);
+    if (schedule === undefined || (schedule && !published)) {
+      return NextResponse.json({ error: "Choose a future publishing time." }, { status: 400 });
+    }
+    if (published && !canPublish(access.role)) {
+      return NextResponse.json({ error: "This role can save drafts only." }, { status: 403 });
     }
 
     await initPostsTable();
@@ -37,15 +43,18 @@ export async function POST(request: NextRequest) {
     const meta = serializePostMeta(tags || [], links);
 
     await createPost(
-      Number(session.user.id),
+      access.userId,
       slug,
       title,
       excerpt || "",
       content,
       meta,
       coverUrl,
+      published ? 1 : 0,
+      schedule,
     );
 
+    revalidatePath("/sitemap.xml");
     revalidatePath("/blog");
     revalidatePath(`/blog/${slug}`);
     revalidatePath("/blog/[slug]", "page");

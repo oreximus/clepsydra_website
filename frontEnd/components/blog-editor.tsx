@@ -19,11 +19,33 @@ import {
   Loader2,
   Globe,
   FileEdit,
+  CalendarClock,
   Plus,
   Trash2,
 } from "lucide-react";
+import { useBlogRole } from "@/components/dashboard/blog-role";
+import { canPublish } from "@/lib/blog-roles";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import { blogImageTypes, uploadBlogImage } from "@/lib/blog-image-upload";
 import { normalizeLinks, slugify, type BlogLink } from "@/lib/blog";
+
+export interface BlogEditorData {
+  title: string;
+  content: string;
+  excerpt: string;
+  tags: string[];
+  links: BlogLink[];
+  coverImage: string;
+  published: boolean;
+  scheduledAt: string | null;
+}
+
+function localDateInput(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  const local = new Date(date.valueOf() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}
 
 interface Props {
   initialTitle?: string;
@@ -33,15 +55,8 @@ interface Props {
   initialLinks?: BlogLink[];
   initialCoverImage?: string;
   initialPublished?: boolean;
-  onSave: (data: {
-    title: string;
-    content: string;
-    excerpt: string;
-    tags: string[];
-    links: BlogLink[];
-    coverImage: string;
-    published: boolean;
-  }) => Promise<void>;
+  initialScheduledAt?: string | null;
+  onSave: (data: BlogEditorData) => Promise<void>;
   saving?: boolean;
 }
 
@@ -53,6 +68,7 @@ export function BlogEditor({
   initialLinks = [],
   initialCoverImage = "",
   initialPublished = false,
+  initialScheduledAt = null,
   onSave,
   saving = false,
 }: Props) {
@@ -62,10 +78,15 @@ export function BlogEditor({
   const [tagsStr, setTagsStr] = useState(initialTags.join(", "));
   const [links, setLinks] = useState<BlogLink[]>(initialLinks);
   const [coverImage, setCoverImage] = useState(initialCoverImage);
-  const [uploadingCover, setUploadingCover] = useState(false);
-  const [coverError, setCoverError] = useState("");
+  const [uploadingImage, setUploadingImage] = useState<"cover" | "inline" | null>(null);
+  const [imageError, setImageError] = useState("");
+  const inlineImageInput = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState(false);
-  const [published, setPublished] = useState(initialPublished);
+  const role = useBlogRole();
+  const mayPublish = canPublish(role);
+  const [schedule, setSchedule] = useState(() => localDateInput(initialScheduledAt));
+  const [scheduleError, setScheduleError] = useState("");
+  const canSave = !saving && uploadingImage === null && Boolean(title.trim() && content.trim());
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const insert = useCallback((before: string, after = "") => {
@@ -117,8 +138,9 @@ export function BlogEditor({
     },
     {
       icon: Image,
-      action: () => insert("![](", ")"),
-      label: "Image",
+      action: () => inlineImageInput.current?.click(),
+      label: "Upload article image",
+      disabled: uploadingImage !== null,
     },
     {
       icon: Video,
@@ -140,13 +162,18 @@ export function BlogEditor({
     },
   ];
 
-  async function handleSave(publish: boolean) {
+  async function handleSave(publish: boolean, schedulePost = false) {
+    setScheduleError("");
+    const scheduleTime = schedulePost ? Date.parse(schedule) : 0;
+    if (schedulePost && (!Number.isFinite(scheduleTime) || scheduleTime <= Date.now())) {
+      setScheduleError("Choose a future date and time.");
+      return;
+    }
     const tags = tagsStr
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
     const cleanLinks = normalizeLinks(links);
-    setPublished(publish);
     await onSave({
       title,
       content,
@@ -155,30 +182,32 @@ export function BlogEditor({
       links: cleanLinks,
       coverImage,
       published: publish,
+      scheduledAt: schedulePost ? new Date(scheduleTime).toISOString() : null,
     });
   }
 
-  async function handleCoverUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>, target: "cover" | "inline") {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = "";
     if (!file) return;
-    setCoverError("");
-    setUploadingCover(true);
+
+    setImageError("");
+    setUploadingImage(target);
     try {
-      const form = new FormData();
-      form.append("file", file);
-      form.append("slug", slugify(title || "cover"));
-      const res = await fetch("/api/blog/upload", {
-        method: "POST",
-        body: form,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to upload image");
-      setCoverImage(data.url);
-    } catch (err: any) {
-      setCoverError(err.message || "Failed to upload image");
+      const url = await uploadBlogImage(file, slugify(title || target));
+      if (target === "cover") {
+        setCoverImage(url);
+      } else {
+        const position = textareaRef.current?.selectionStart;
+        setContent((current) => {
+          const index = position ?? current.length;
+          return current.slice(0, index) + `\n\n![Describe this image](${url})\n\n` + current.slice(index);
+        });
+      }
+    } catch (error) {
+      setImageError(error instanceof Error ? error.message : "Failed to upload image");
     } finally {
-      setUploadingCover(false);
-      e.target.value = "";
+      setUploadingImage(null);
     }
   }
 
@@ -226,6 +255,14 @@ export function BlogEditor({
         </Button>
       </div>
 
+      <input
+        ref={inlineImageInput}
+        type="file"
+        accept={blogImageTypes}
+        onChange={(event) => handleImageUpload(event, "inline")}
+        hidden
+      />
+
       {preview ? (
         <div className="min-h-[400px] border border-[#E5EAF4] rounded-card p-6 bg-white">
           <MarkdownRenderer content={content} />
@@ -236,7 +273,10 @@ export function BlogEditor({
             {toolbar.map((t) => (
               <button
                 key={t.label}
+                type="button"
                 onClick={t.action}
+                disabled={t.disabled}
+                aria-label={t.label}
                 title={t.label}
                 className="p-1.5 rounded hover:bg-white hover:shadow-brand-sm transition-all text-[#374151] hover:text-brand-navy"
               >
@@ -253,6 +293,14 @@ export function BlogEditor({
           />
         </>
       )}
+
+      {uploadingImage && (
+        <p role="status" className="font-body text-xs text-brand-blue flex items-center gap-1.5">
+          <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
+          Uploading WebP image…
+        </p>
+      )}
+      {imageError && <p role="alert" className="font-body text-xs text-red-500">{imageError}</p>}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -283,24 +331,14 @@ export function BlogEditor({
           <input
             id="cover-upload"
             type="file"
-            accept="image/*"
-            onChange={handleCoverUpload}
-            disabled={uploadingCover}
+            accept={blogImageTypes}
+            onChange={(event) => handleImageUpload(event, "cover")}
+            disabled={uploadingImage !== null}
             className="font-body text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-button file:border-0 file:text-sm file:font-heading file:font-semibold file:bg-brand-blue/10 file:text-brand-blue hover:file:bg-brand-blue/20 transition-colors disabled:opacity-60"
           />
           <p className="font-body text-xs text-muted-foreground mt-1">
-            Any image format (JPG, PNG, GIF, AVIF, WebP, SVG, etc.) is
-            automatically converted to optimized WebP.
+            Images are resized and stored as WebP.
           </p>
-          {uploadingCover && (
-            <p className="font-body text-xs text-brand-blue mt-2 flex items-center gap-1.5">
-              <Loader2 className="size-3.5 animate-spin" />
-              Converting to WebP and uploading...
-            </p>
-          )}
-          {coverError && (
-            <p className="font-body text-xs text-red-500 mt-2">{coverError}</p>
-          )}
           {coverImage && (
             <div className="mt-2 relative aspect-video rounded-card overflow-hidden border border-[#E5EAF4] max-w-xs">
               <img
@@ -375,41 +413,47 @@ export function BlogEditor({
         )}
       </div>
 
-      <div className="flex items-center justify-between pt-4 border-t border-[#E5EAF4]">
-        <div className="flex items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 font-body text-xs font-medium px-2.5 py-1 rounded-full ${
-              published
-                ? "bg-green-50 text-green-700 border border-green-200"
-                : "bg-yellow-50 text-yellow-700 border border-yellow-200"
-            }`}
-          >
-            {published ? (
-              <Globe className="size-3" />
-            ) : (
-              <FileEdit className="size-3" />
-            )}
-            {published ? "Published" : "Draft"}
-          </span>
+      {mayPublish && !initialPublished && (
+        <div className="rounded-card border bg-surface-off p-4">
+          <label htmlFor="post-schedule" className="flex items-center gap-2 text-sm font-semibold text-brand-navy-deep">
+            <CalendarClock aria-hidden="true" className="size-4" /> Schedule publication
+          </label>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Input
+              id="post-schedule"
+              type="datetime-local"
+              value={schedule}
+              onChange={(event) => setSchedule(event.target.value)}
+              className="w-auto max-w-full bg-white"
+              aria-describedby="post-schedule-zone"
+            />
+            <Button type="button" onClick={() => handleSave(true, true)} disabled={!canSave || !schedule}>
+              {initialScheduledAt ? "Update Schedule" : "Schedule Post"}
+            </Button>
+          </div>
+          <p id="post-schedule-zone" className="mt-2 text-xs text-muted-foreground">
+            Time is entered in your device’s time zone.
+          </p>
+          {scheduleError && <p role="alert" className="mt-2 text-sm text-red-600">{scheduleError}</p>}
         </div>
-        <div className="flex gap-3">
-          <Button
-            onClick={() => handleSave(false)}
-            disabled={saving || uploadingCover || !title.trim() || !content.trim()}
-            variant="outline"
-            className="rounded-button font-heading font-semibold"
-          >
-            {saving && <Loader2 className="size-4 animate-spin mr-2" />}
-            Save as Draft
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5EAF4] pt-4">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5EAF4] px-2.5 py-1 text-xs font-medium text-brand-navy-deep">
+          {initialPublished ? <Globe className="size-3" /> : initialScheduledAt ? <CalendarClock className="size-3" /> : <FileEdit className="size-3" />}
+          {initialPublished ? "Published" : initialScheduledAt ? "Scheduled" : "Draft"}
+        </span>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" onClick={() => handleSave(false)} disabled={!canSave} variant="outline" className="rounded-button">
+            {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
+            {initialScheduledAt && !initialPublished ? "Cancel Schedule and Save Draft" : "Save as Draft"}
           </Button>
-          <Button
-            onClick={() => handleSave(true)}
-            disabled={saving || uploadingCover || !title.trim() || !content.trim()}
-            className="rounded-button bg-brand-gradient text-white font-heading font-semibold shadow-brand-md hover:brightness-110"
-          >
-            {saving && <Loader2 className="size-4 animate-spin mr-2" />}
-            Publish
-          </Button>
+          {mayPublish && (
+            <Button type="button" onClick={() => handleSave(true)} disabled={!canSave} className="rounded-button">
+              {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
+              {initialPublished ? "Update Published Post" : "Publish Now"}
+            </Button>
+          )}
         </div>
       </div>
     </div>

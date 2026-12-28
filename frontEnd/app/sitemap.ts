@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { getAllPublishedPosts } from "@/lib/db";
 import { portfolioCaseStudies } from "@/lib/portfolio-case-studies";
 
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.clepsydratechnologies.com";
 
@@ -29,12 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/join`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
     },
     {
       url: `${baseUrl}/privacy`,
@@ -66,9 +62,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const posts = await getAllPublishedPosts();
     const blogEntries: MetadataRoute.Sitemap = posts.map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
-      lastModified: post.updated_at
-        ? new Date(post.updated_at)
-        : new Date(post.created_at),
+      lastModified: new Date(Math.max(
+        Date.parse(post.scheduled_at || post.created_at),
+        Date.parse(post.updated_at || post.created_at),
+      )),
       changeFrequency: "weekly",
       priority: 0.7,
     }));

@@ -19,23 +19,17 @@ function absoluteUrl(value?: string) {
   return `${SITE_URL}${value.startsWith("/") ? "" : "/"}${value}`;
 }
 
+function articleModifiedDate(updatedAt: string | undefined, publishedAt: string) {
+  return updatedAt && Date.parse(updatedAt) > Date.parse(publishedAt) ? updatedAt : publishedAt;
+}
+
 interface Props {
   params: { slug: string };
 }
 
-export const revalidate = 86400;
-export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
 const getPost = cache(async (slug: string) => getPublishedPostBySlug(slug));
-
-export async function generateStaticParams() {
-  try {
-    const posts = await getAllPublishedPosts();
-    return posts.map((post) => ({ slug: post.slug }));
-  } catch {
-    return [];
-  }
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const row = await getPost(params.slug);
@@ -46,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = absoluteUrl(post.coverImage);
 
   return {
-    title: `${post.title} — Clepsydra Blog`,
+    title: post.title,
     description: post.excerpt,
     keywords: post.tags,
     authors: [{ name: post.author }],
@@ -57,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       type: "article",
       publishedTime: post.date,
-      modifiedTime: row.updated_at || post.date,
+      modifiedTime: articleModifiedDate(row.updated_at, post.date),
       authors: [post.author],
       tags: post.tags,
       ...(image ? { images: [{ url: image }] } : {}),
@@ -89,7 +83,7 @@ function ArticleContent({
         url={url}
         image={image}
         datePublished={post.date}
-        dateModified={updatedAt || post.date}
+        dateModified={articleModifiedDate(updatedAt, post.date)}
         author={post.author}
         keywords={post.tags}
         citations={post.links}

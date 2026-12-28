@@ -1,33 +1,31 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { type NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { updateUserName, updateUserPassword } from "@/lib/db";
+import { requireBlogAccess } from "@/lib/blog-access";
+import { findUserByEmail, findUserById, updateUserName, updateUserPassword } from "@/lib/db";
 
 export async function PUT(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const access = await requireBlogAccess();
+  if (access.response) return access.response;
+
+  const body = await request.json().catch(() => null);
+  const name = typeof body?.name === "string" ? body.name.trim() : "";
+  if (!name || name.length > 100) {
+    return NextResponse.json({ error: "Enter a name of up to 100 characters." }, { status: 400 });
   }
 
-  const { name, currentPassword, newPassword } = await request.json();
-
-  if (!name) {
-    return NextResponse.json({ error: "Name is required" }, { status: 400 });
-  }
-
-  await updateUserName(Number(session.user.id), name);
-
-  if (currentPassword && newPassword) {
-    if (newPassword.length < 6) {
-      return NextResponse.json(
-        { error: "New password must be at least 6 characters" },
-        { status: 400 },
-      );
+  if (body.newPassword || body.currentPassword) {
+    const { currentPassword, newPassword } = body;
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string" ||
+      newPassword.length < 12 || Buffer.byteLength(newPassword) > 72) {
+      return NextResponse.json({ error: "Enter your current password and a new password of at least 12 characters and at most 72 bytes." }, { status: 400 });
     }
-    const hashed = await bcrypt.hash(newPassword, 12);
-    await updateUserPassword(Number(session.user.id), hashed);
+    const profile = await findUserById(access.userId);
+    const account = profile && await findUserByEmail(profile.email);
+    if (!account || !await bcrypt.compare(currentPassword, account.password)) {
+      return NextResponse.json({ error: "The current password is incorrect." }, { status: 403 });
+    }
+    await updateUserPassword(access.userId, await bcrypt.hash(newPassword, 12));
   }
-
+  await updateUserName(access.userId, name);
   return NextResponse.json({ message: "Profile updated" });
 }

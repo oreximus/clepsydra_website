@@ -1,16 +1,14 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireBlogAccess } from "@/lib/blog-access";
 import { type NextRequest, NextResponse } from "next/server";
 import { getPostBySlug, updatePost } from "@/lib/db";
-import { serializePostMeta } from "@/lib/blog";
+import { canManagePost, canPublish } from "@/lib/blog-roles";
+import { isPublicPost, scheduledDate, serializePostMeta } from "@/lib/blog";
 import { resolveCoverImage } from "@/lib/storage";
 import { revalidatePath } from "next/cache";
 
 export async function PUT(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const access = await requireBlogAccess();
+  if (access.response) return access.response;
 
   try {
     const body = await request.json();
@@ -28,9 +26,20 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
-    if (existing.user_id !== Number(session.user.id)) {
+    if (!canManagePost(access.role, access.userId, existing.user_id)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+
+    const schedule = scheduledDate(body.scheduledAt);
+    if (schedule === undefined || (schedule && !published)) {
+      return NextResponse.json({ error: "Choose a future publishing time." }, { status: 400 });
+    }
+    if (!canPublish(access.role) && (published || existing.published)) {
+      return NextResponse.json({ error: "This role can edit drafts only." }, { status: 403 });
+    }
+    const publicationDate = schedule ?? (
+      published ? (isPublicPost(existing) ? existing.scheduled_at : new Date().toISOString()) : null
+    );
 
     let coverImage = existing.cover_image || "";
     if (body.coverImage !== undefined) {
@@ -40,6 +49,7 @@ export async function PUT(request: NextRequest) {
     const meta = serializePostMeta(tags || [], links);
 
     await updatePost(
+      existing.user_id,
       slug,
       title,
       excerpt || "",
@@ -47,8 +57,10 @@ export async function PUT(request: NextRequest) {
       meta,
       coverImage,
       published ? 1 : 0,
+      publicationDate,
     );
 
+    revalidatePath("/sitemap.xml");
     revalidatePath("/blog");
     revalidatePath(`/blog/${slug}`);
     revalidatePath("/blog/[slug]", "page");

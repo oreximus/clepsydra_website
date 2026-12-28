@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
   LayoutDashboard,
-  FileText,
+  Users,
   PlusCircle,
   User,
   LogOut,
@@ -21,11 +21,13 @@ const links = [
   { href: "/dashboard/profile", label: "Profile", icon: User },
 ];
 
-export function DashboardSidebar() {
+export function DashboardSidebar({ owner }: { owner: boolean }) {
   const pathname = usePathname();
 
+  const navigation = owner ? [...links, { href: "/dashboard/team", label: "Blog Team", icon: Users }] : links;
+
   return (
-    <aside className="w-64 bg-white border-r border-[#E5EAF4] min-h-screen flex flex-col">
+    <aside className="flex flex-col border-b border-[#E5EAF4] bg-white md:min-h-screen md:w-64 md:shrink-0 md:border-b-0 md:border-r">
       <div className="p-6 border-b border-[#E5EAF4]">
         <Link href="/dashboard" className="flex items-center gap-2">
           <Newspaper className="size-5 text-brand-blue" />
@@ -35,8 +37,8 @@ export function DashboardSidebar() {
         </Link>
       </div>
 
-      <nav className="flex-1 p-4 space-y-1">
-        {links.map((link) => {
+      <nav className="flex flex-wrap gap-1 p-3 md:block md:flex-1 md:space-y-1 md:p-4">
+        {navigation.map((link) => {
           const Icon = link.icon;
           const isActive = pathname === link.href;
           return (

@@ -1,6 +1,7 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { isBlogTeamRole } from "./blog-roles";
 import { initUsersTable, findUserByEmail } from "./db";
 
 // Vercel env can leave NEXTAUTH_URL on localhost; pin the deployed origin explicitly.
@@ -13,6 +14,11 @@ if (
     process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
       : "https://www.clepsydratechnologies.com";
+}
+
+// The existing publisher account in the Clepsydra users table.
+export function isBlogOwner(user: { id?: string | number; email?: string | null } | null | undefined) {
+  return String(user?.id) === "5" && user?.email === "namannamdev1@gmail.com";
 }
 
 export const authOptions: NextAuthOptions = {
@@ -28,8 +34,8 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) return null;
 
         await initUsersTable();
-        const user = await findUserByEmail(credentials.email);
-        if (!user) return null;
+        const user = await findUserByEmail(credentials.email.trim().toLowerCase());
+        if (!user || (!isBlogOwner(user) && !isBlogTeamRole(user.blog_role))) return null;
 
         const valid = await bcrypt.compare(
           credentials.password,

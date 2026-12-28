@@ -114,7 +114,7 @@ export function ClepsydraLinksClient() {
           <div className="flex justify-center mb-6">
             <div className="size-20 rounded-full bg-white shadow-brand-md border border-[#E5EAF4] flex items-center justify-center">
               <Image
-                src="/images/logo-icon-transparent.png"
+                src="/images/logo-icon-transparent.webp"
                 alt="Clepsydra Technologies"
                 width={48}
                 height={48}

@@ -132,3 +132,32 @@
   transform: translateY(-1px);
   box-shadow: 0 8px 24px rgba(26,58,138,0.4);
 }
+
+.blog-markdown :not(pre) > code {
+  @apply rounded bg-[#EEF2F8] px-1.5 py-0.5 text-sm font-normal text-brand-navy-deep;
+  overflow-wrap: anywhere;
+}
+
+.article-contents {
+  @apply mb-10 rounded-xl border border-[#E5EAF4] bg-surface-off px-5 py-4 sm:px-6;
+}
+
+.article-contents-title {
+  @apply mb-2 font-heading text-base font-semibold text-brand-navy-deep;
+}
+
+.article-contents ul {
+  @apply space-y-1;
+}
+
+.article-contents a {
+  @apply inline-block py-1 text-sm leading-snug text-brand-blue hover:underline;
+}
+
+.article-contents-subsection {
+  @apply ml-4 border-l border-[#D5E2F3] pl-3;
+}
+
+.blog-markdown :is(h2, h3, h4, h5, h6):target {
+  @apply text-brand-blue;
+}

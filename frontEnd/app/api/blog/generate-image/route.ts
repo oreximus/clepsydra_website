@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireBlogAccess } from "@/lib/blog-access";
 import { type NextRequest, NextResponse } from "next/server";
 import { uploadWebpBuffer } from "@/lib/storage";
 import { slugify } from "@/lib/blog";
@@ -7,10 +6,8 @@ import { slugify } from "@/lib/blog";
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const access = await requireBlogAccess();
+  if (access.response) return access.response;
 
   try {
     const { title, excerpt } = await request.json();

@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { BlogEditor } from "@/components/blog-editor";
+import { BlogEditor, type BlogEditorData } from "@/components/blog-editor";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { slugify } from "@/lib/blog";
 import {
@@ -83,15 +83,7 @@ function NewPostInner() {
     }
   }
 
-  async function handleSave(data: {
-    title: string;
-    content: string;
-    excerpt: string;
-    tags: string[];
-    links: { label: string; url: string }[];
-    coverImage: string;
-    published: boolean;
-  }) {
+  async function handleSave(data: BlogEditorData) {
     setSaving(true);
     setError("");
     try {
@@ -101,34 +93,12 @@ function NewPostInner() {
       const res = await fetch("/api/blog/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          slug,
-          title: data.title,
-          excerpt: data.excerpt,
-          content: data.content,
-          tags: data.tags,
-          links: data.links,
-          coverImage: effectiveCover,
-        }),
+        body: JSON.stringify({ ...data, slug, coverImage: effectiveCover }),
       });
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.error || "Failed to save");
       }
-
-      await fetch("/api/blog/update", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          slug,
-          title: data.title,
-          excerpt: data.excerpt,
-          content: data.content,
-          tags: data.tags,
-          links: data.links,
-          published: data.published ? 1 : 0,
-        }),
-      });
 
       setSaved(true);
       setTimeout(() => router.push(`/dashboard`), 1500);
@@ -146,7 +116,7 @@ function NewPostInner() {
           <CardContent className="p-8 text-center">
             <Check className="size-10 text-green-500 mx-auto mb-4" />
             <h2 className="font-heading text-xl font-bold text-brand-navy-deep mb-2">
-              Post Published!
+              Post saved
             </h2>
             <p className="font-body text-muted-foreground">
               Redirecting to dashboard...

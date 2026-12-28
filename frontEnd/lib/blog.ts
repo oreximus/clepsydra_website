@@ -1,3 +1,20 @@
+export const MAX_PINNED_POSTS = 6;
+
+export function isPublicPost(post: { published: number; scheduled_at?: string | null }, now = Date.now()) {
+  return Boolean(post.published) && (!post.scheduled_at || Date.parse(post.scheduled_at) <= now);
+}
+
+export function scheduledDate(value: unknown) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string" || !/(?:Z|[+-]\d\d:\d\d)$/.test(value)) return undefined;
+  const timestamp = Date.parse(value);
+  return timestamp > Date.now() ? new Date(timestamp).toISOString() : undefined;
+}
+
+export function readingMinutes(text: string) {
+  return Math.max(1, Math.ceil(text.trim().split(/\s+/).length / 200));
+}
+
 export interface BlogLink {
   label: string;
   url: string;
@@ -8,6 +25,7 @@ export interface BlogPost {
   title: string;
   excerpt: string;
   date: string;
+  pinnedAt?: number;
   author: string;
   tags: string[];
   links: BlogLink[];
@@ -87,6 +105,23 @@ export function serializePostMeta(tags: string[], links: unknown): string {
   return JSON.stringify({ tags: cleanTags, links: cleanLinks });
 }
 
+export function parsePostPin(raw: string | null | undefined): number | undefined {
+  const value = parseMeta(raw)?.pinnedAt;
+  return Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
+export function setPostPin(raw: string | null | undefined, pinnedAt: number | undefined): string {
+  const parsed = parseMeta(raw);
+  if (!pinnedAt && !parsePostPin(raw)) return raw ?? "[]";
+
+  const meta = parsed && !Array.isArray(parsed) && typeof parsed === "object"
+    ? { ...parsed }
+    : { tags: parseTags(raw) };
+  if (pinnedAt) meta.pinnedAt = pinnedAt;
+  else delete meta.pinnedAt;
+  return JSON.stringify(meta);
+}
+
 export interface DbPostRow {
   slug: string;
   title: string;
@@ -95,6 +130,7 @@ export interface DbPostRow {
   tags: string;
   cover_image: string;
   created_at: string;
+  scheduled_at?: string | null;
   author_name: string;
 }
 
@@ -103,9 +139,10 @@ export function rowToBlogPost(row: DbPostRow): BlogPost {
     slug: row.slug,
     title: row.title,
     excerpt: row.excerpt || "",
-    date: row.created_at,
+    date: row.scheduled_at || row.created_at,
     author: row.author_name || "Clepsydra Technologies",
     tags: parseTags(row.tags),
+    pinnedAt: parsePostPin(row.tags),
     links: parseLinks(row.tags),
     coverImage: row.cover_image?.startsWith("data:")
       ? `/api/blog/cover/${row.slug}`
