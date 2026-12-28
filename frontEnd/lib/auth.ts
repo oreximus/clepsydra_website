@@ -3,14 +3,10 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { initUsersTable, findUserByEmail } from "./db";
 
-// Vercel deploys may not expose NEXTAUTH_URL; derive origin from proxy headers.
+// Derive origin from proxy headers when NEXTAUTH_URL is unset or left on localhost.
 if (
-  (!process.env.NEXTAUTH_URL || /localhost|127\.0\.0\.1/.test(process.env.NEXTAUTH_URL)) &&
-  (process.env.VERCEL ||
-    process.env.VERCEL_ENV ||
-    process.env.VERCEL_URL ||
-    process.env.AWS_LAMBDA_FUNCTION_NAME ||
-    process.env.AWS_REGION)
+  !process.env.NEXTAUTH_URL ||
+  /localhost|127\.0\.0\.1/.test(process.env.NEXTAUTH_URL)
 ) {
   process.env.AUTH_TRUST_HOST = "true";
 }
