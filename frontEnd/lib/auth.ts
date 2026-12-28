@@ -4,7 +4,11 @@ import bcrypt from "bcryptjs";
 import { initUsersTable, findUserByEmail } from "./db";
 
 // Vercel env can leave NEXTAUTH_URL on localhost; pin the deployed origin explicitly.
-if (process.env.VERCEL === "1") {
+if (
+  process.env.VERCEL === "1" &&
+  (!process.env.NEXTAUTH_URL ||
+    /localhost|127\.0\.0\.1/.test(process.env.NEXTAUTH_URL))
+) {
   process.env.NEXTAUTH_URL =
     process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
