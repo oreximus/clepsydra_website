@@ -25,6 +25,7 @@ const company = [
   { label: "ORVOPS Website", href: "https://www.orvops.com/" },
   { label: "Portfolio", href: "/portfolio" },
   { label: "Blog", href: "/blog" },
+  { label: "Free Technical Training in Indore", href: "/training/indore" },
   { label: "About Us", href: "/#about" },
   { label: "Explore", href: "/clepsydra_links" },
 ];
