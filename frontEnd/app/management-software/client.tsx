@@ -1,5 +1,6 @@
 "use client";
 
+import { SolutionLinks } from "@/components/buyer-content";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -270,6 +271,8 @@ export default function ManagementSoftwareClient() {
 
         {/* ===== INTERACTIVE ORVOPS PRODUCT STUDIO (LUMINOUS CLEPSYDRA WHITE) ===== */}
         <OrvopsShowcase onRequestErp={handleRequestErp} compactHeader />
+
+        <SolutionLinks />
 
         {/* ===== INDUSTRY VERTICALS & MODULE MATRIX (2x2 SYMMETRIC GRID ON ICE SURFACE) ===== */}
         <section className="py-20 md:py-24 bg-surface-off border-t border-[#E5EAF4]">

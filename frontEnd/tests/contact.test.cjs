@@ -10,6 +10,7 @@ const code = ts.transpileModule(
   { compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true } },
 ).outputText;
 
+const contactEmail = "contact@clepsydratechnologies.com";
 const fixture = {
   name: "Sample Visitor",
   email: "visitor@example.com",
@@ -19,6 +20,7 @@ const fixture = {
 
 function createHandler(failure) {
   const deliveries = [];
+  const transports = [];
   const context = {
     exports: {},
     require(module) {
@@ -26,29 +28,42 @@ function createHandler(failure) {
       if (module === "zod") return require("zod");
       assert.equal(module, "clepsydra-mailer");
       return {
-        createTransport: () => ({
-          async sendMail(message) {
-            deliveries.push(message);
-            if (deliveries.length === failure) throw new Error("Test delivery failure");
-          },
-        }),
+        createTransport: (options) => {
+          transports.push(options);
+          return {
+            async sendMail(message) {
+              deliveries.push(message);
+              if (deliveries.length === failure) throw new Error("Test delivery failure");
+            },
+          };
+        },
       };
     },
-    process: { env: { GMAIL_USER: "company@example.com", GMAIL_APP_PASSWORD: "test" } },
+    process: { env: { BREVO_SMTP_USER: "test@smtp-brevo.com", BREVO_SMTP_KEY: "test" } },
     console: { warn() {}, error() {} },
   };
   runInNewContext(code, context);
   return {
     deliveries,
+    transports,
     submit: (body = fixture) => context.exports.POST({ json: async () => body }),
   };
 }
 
-test("delivers enquiries with the visitor as Reply-To", async () => {
-  const { submit, deliveries } = createHandler();
+test("sends one notification and one acknowledgement from the verified Brevo sender", async () => {
+  const { submit, deliveries, transports } = createHandler();
   assert.equal((await submit()).status, 200);
+  assert.equal(transports.length, 1);
+  assert.equal(transports[0].host, "smtp-relay.brevo.com");
+  assert.equal(transports[0].port, 587);
+  assert.equal(transports[0].requireTLS, true);
   assert.equal(deliveries.length, 2);
+  assert.equal(deliveries[0].from.address, contactEmail);
+  assert.equal(deliveries[0].to, contactEmail);
   assert.equal(deliveries[0].replyTo.address, fixture.email);
+  assert.equal(deliveries[1].from.address, contactEmail);
+  assert.equal(deliveries[1].to, fixture.email);
+  assert.equal(deliveries[1].replyTo, contactEmail);
 });
 
 test("keeps the submission successful if only the acknowledgement fails", async () => {

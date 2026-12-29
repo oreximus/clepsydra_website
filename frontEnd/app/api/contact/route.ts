@@ -2,6 +2,9 @@ import { type NextRequest, NextResponse } from "next/server";
 import nodemailer from "clepsydra-mailer";
 import { z } from "zod";
 
+const contactEmail = "contact@clepsydratechnologies.com";
+const sender = { name: "Clepsydra Technologies", address: contactEmail };
+
 const contactSchema = z.object({
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().max(254).pipe(z.email()),
@@ -30,8 +33,10 @@ export async function POST(request: NextRequest) {
     }
     const { name, email, phone, subject, message } = result.data;
 
-    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-      console.error("Missing environment variables");
+    const smtpUser = process.env.BREVO_SMTP_USER?.trim();
+    const smtpKey = process.env.BREVO_SMTP_KEY?.trim();
+    if (!smtpUser || !smtpKey) {
+      console.error("Contact email: missing Brevo SMTP configuration.");
       return NextResponse.json(
         { error: "Server configuration error" },
         { status: 500 },
@@ -45,19 +50,21 @@ export async function POST(request: NextRequest) {
     const safeMessage = escapeHtml(message);
     const mailSubject = String(subject).replace(/[\r\n]+/g, " ").slice(0, 200);
 
-    // Create transporter using Gmail with App Password
     const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.GMAIL_USER, // Your Gmail address
-        pass: process.env.GMAIL_APP_PASSWORD, // Your Gmail App Password
-      },
+      host: "smtp-relay.brevo.com",
+      port: 587,
+      secure: false,
+      requireTLS: true,
+      auth: { user: smtpUser, pass: smtpKey },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 12000,
     });
 
     // Email content for the business
     const businessEmailOptions = {
-      from: process.env.GMAIL_USER,
-      to: "clepsydratechnologies@gmail.com",
+      from: sender,
+      to: contactEmail,
       replyTo: { name, address: email },
       subject: `New Contact Form Submission: ${mailSubject}`,
       html: `
@@ -90,9 +97,9 @@ export async function POST(request: NextRequest) {
 
     // Auto-reply email for the customer
     const customerEmailOptions = {
-      from: process.env.GMAIL_USER,
+      from: sender,
       to: email,
-      replyTo: "contact@clepsydratechnologies.com",
+      replyTo: contactEmail,
       subject: "Thank you for contacting Clepsydra Technologies",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -138,7 +145,12 @@ export async function POST(request: NextRequest) {
       { status: 200 },
     );
   } catch (error) {
-    console.error("Error sending email:", error);
+    const smtpError = error as { code?: string; responseCode?: number; command?: string };
+    console.error("Contact email delivery failed.", {
+      code: smtpError?.code,
+      responseCode: smtpError?.responseCode,
+      command: smtpError?.command,
+    });
     return NextResponse.json(
       { error: "Failed to send email" },
       { status: 500 },

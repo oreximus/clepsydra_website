@@ -1,0 +1,27 @@
+CLEPSYDRA TECHNOLOGIES
+Software project brief
+
+Fill in what you know. One or two sentences per question is enough.
+
+1. What should change?
+Describe the business problem or task and what a successful first release would let someone do.
+
+2. How does the work happen today?
+List the current steps, tools and workarounds. Where does it get slow, repetitive or error-prone?
+
+3. Who does the work?
+List the people involved, what each needs to do, and who will approve the first release.
+
+4. What must the first release include?
+Name the workflows that must work on day one and anything that can wait.
+
+5. What needs to connect or move?
+List current software, spreadsheets, APIs, or data that may need to carry across. Do not include passwords or private records.
+
+6. What constraints should we consider?
+Share dates, a budget range if known, and any devices, locations or approval requirements.
+
+7. How will we know it works?
+Describe a realistic scenario you can run through with the delivered software.
+
+Share your notes at https://www.clepsydratechnologies.com/#contact

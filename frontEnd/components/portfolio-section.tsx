@@ -73,6 +73,7 @@ const liveProjects: PortfolioProject[] = [
     description:
       "Website for Hotel The Mumbai Resort in Kolaras, Shivpuri (MP). AC rooms, a poolside deck, wedding and kitty-party banquet halls, and home-style dining — guests browse the property, read reviews and FAQs, and book directly over WhatsApp.",
     url: "https://hotelthemumbairesort.com/",
+    screenshot: "/images/portfolio/hotel-mumbai-resort.webp",
     tech: ["Next.js", "Tailwind CSS", "WhatsApp Booking", "Local SEO", "Responsive Design"],
     gradient: "from-stone-700 via-amber-600 to-orange-500",
     accent: "#B45309",

@@ -19,6 +19,7 @@ import {
   Palette,
   Codepen,
 } from "lucide-react";
+import { ProjectEnquiryButton } from "@/components/quote-modal";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/navbar";
 import { portfolioCaseStudies } from "@/lib/portfolio-case-studies";
@@ -124,6 +125,7 @@ const liveProjects: LiveProject[] = [
     description:
       "Website for Hotel The Mumbai Resort in Kolaras, Shivpuri (MP). The property's AC rooms, poolside deck, wedding and kitty-party banquet halls, and home-style restaurant are presented with a full gallery, guest reviews and FAQs — with bookings handled directly over WhatsApp.",
     url: "https://hotelthemumbairesort.com/",
+    screenshot: "/images/portfolio/hotel-mumbai-resort.webp",
     tech: ["Next.js", "Tailwind CSS", "WhatsApp Booking", "Local SEO", "Responsive Design"],
     gradient: "from-stone-700 via-amber-600 to-orange-500",
     accent: "#B45309",
@@ -552,9 +554,27 @@ export default function PortfolioPageClient() {
               preload="none"
               poster="/media/portfolio/react-nextjs-service.webp"
             >
-              <source src="/media/portfolio/react-nextjs-service.mp4" type="video/mp4" />
-              <a href="/media/portfolio/react-nextjs-service.mp4">Download the service overview video</a>
+              <source src="/media/portfolio/react-nextjs-service.mp4?v=voiceover" type="video/mp4" />
+              <track kind="captions" src="/media/portfolio/react-nextjs-service.en.vtt" srcLang="en" label="English" />
+              <a href="/media/portfolio/react-nextjs-service.mp4?v=voiceover">Download the service overview video</a>
             </video>
+          </div>
+        </section>
+
+        <section aria-labelledby="existing-app" className="border-b border-[#E5EAF4] bg-surface-off pb-12">
+          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+            <div className="flex flex-col items-start justify-between gap-5 rounded-card border border-[#E5EAF4] bg-white p-6 shadow-brand-sm md:flex-row md:items-center">
+              <div>
+                <h2 id="existing-app" className="font-heading text-xl font-semibold text-brand-navy-deep">Improve an Existing App</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                  Have a stalled build, recurring bugs or a difficult handover? Share what works today and where it fails. We can discuss a focused fix or assess the app and prioritize the next milestone.
+                </p>
+              </div>
+              <ProjectEnquiryButton intent="improve" projectContext="Existing app improvement"
+                className="rounded-button bg-brand-gradient font-semibold text-white hover:brightness-110">
+                Discuss your existing app
+              </ProjectEnquiryButton>
+            </div>
           </div>
         </section>
 

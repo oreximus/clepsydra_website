@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { FeaturedWork, ProjectFaq, SolutionLinks } from "@/components/buyer-content";
+import { ProjectEnquiryButton } from "@/components/quote-modal";
 import { ContactForm } from "@/components/contact-form";
 import { ServiceQueryModal } from "@/components/service-query-modal";
 import { Navbar } from "@/components/navbar";
@@ -94,25 +96,25 @@ const steps = [
   {
     number: "01",
     title: "Discovery",
-    description: "We dive deep into your vision, goals, and requirements to map out a clear roadmap for success.",
+    description: "Review a written scope with your goals, the work included and the first milestone.",
     icon: <Lightbulb className="size-6" />,
   },
   {
     number: "02",
     title: "Design",
-    description: "Our team crafts intuitive architectures and stunning interfaces tailored to your users.",
+    description: "Review a workflow diagram or clickable prototype before development begins.",
     icon: <Layers className="size-6" />,
   },
   {
     number: "03",
     title: "Develop",
-    description: "We build your solution iteratively with clean code, regular updates, and complete transparency.",
+    description: "See a working demo, open decisions and what is planned for the next milestone.",
     icon: <Code className="size-6" />,
   },
   {
     number: "04",
     title: "Deliver",
-    description: "We launch, test, and support your product — ensuring it performs flawlessly at scale.",
+    description: "Review the launch checklist, handover materials and the support agreed for your project.",
     icon: <Rocket className="size-6" />,
   },
 ];
@@ -233,10 +235,9 @@ export default function LandingPageClient() {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button asChild className="group rounded-button bg-white text-brand-navy font-heading font-semibold h-12 px-8 text-base shadow-brand-md hover:bg-brand-sky-light hover:text-white transition-all duration-300 w-full sm:w-auto"><a href="#contact">
-                    Start Your Project
-                    <ArrowRight className="ml-2 size-4 group-hover:translate-x-1 transition-transform duration-300" />
-                  </a></Button>
+                <ProjectEnquiryButton className="rounded-button bg-white text-brand-navy font-heading font-semibold h-12 px-8 text-base shadow-brand-md hover:bg-brand-sky-light hover:text-white transition-all duration-300 w-full sm:w-auto">
+                  Talk to an Engineer
+                </ProjectEnquiryButton>
                 <Button asChild
                     variant="outline"
                     className="rounded-button border-white/20 text-white bg-white/5 backdrop-blur-sm hover:bg-white/15 hover:text-white h-12 px-8 text-base font-heading font-semibold transition-all duration-300 w-full sm:w-auto"
@@ -292,6 +293,8 @@ export default function LandingPageClient() {
           </div>
         </section>
 
+        <FeaturedWork />
+
         {/* ===== SERVICES SECTION ===== */}
         <section id="services" className="py-20 md:py-24 bg-surface-off">
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
@@ -345,6 +348,22 @@ export default function LandingPageClient() {
                 </motion.div>
               ))}
             </motion.div>
+            <div className="mt-8 flex flex-col justify-between gap-5 rounded-card border border-[#E5EAF4] bg-white p-6 shadow-brand-sm md:flex-row md:items-center">
+              <div>
+                <h3 className="font-heading text-lg font-semibold text-brand-navy-deep">Not sure what you need yet?</h3>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                  Tell us what slows your team down. We&apos;ll help you decide whether to improve your existing software, automate a workflow, or build something new.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <ProjectEnquiryButton className="rounded-button bg-brand-gradient font-semibold text-white hover:brightness-110">
+                  Help me choose
+                </ProjectEnquiryButton>
+                <Link href="/project-planning" className="text-sm font-semibold text-brand-blue hover:underline">
+                  Project planning guide
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -364,7 +383,7 @@ export default function LandingPageClient() {
                 From Idea to Impact
               </h2>
               <p className="font-body text-lg text-muted-foreground max-w-[600px]">
-                Our proven process ensures every project is delivered on time, on budget, and beyond expectations.
+                See what you can review at each stage, from the initial scope to launch.
               </p>
             </motion.div>
 
@@ -547,6 +566,8 @@ export default function LandingPageClient() {
           showDedicatedPageLink
         />
 
+        <SolutionLinks />
+
         {/* ===== CTA SECTION ===== */}
         <section className="py-20 md:py-24 bg-hero-gradient relative overflow-hidden">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:4rem_4rem]" />
@@ -585,6 +606,8 @@ export default function LandingPageClient() {
           </div>
         </section>
 
+        <ProjectFaq />
+
         {/* ===== CONTACT SECTION ===== */}
         <section id="contact" className="py-20 md:py-24 bg-surface-off relative overflow-hidden">
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
@@ -600,7 +623,7 @@ export default function LandingPageClient() {
                 Get in Touch
               </h2>
               <p className="font-body text-lg text-muted-foreground max-w-[600px]">
-                Ready to start your project? Fill out the form below and we&apos;ll get back to you within 24-48 hours.
+                Tell us what you want to improve. We&apos;ll get back to you within 24–48 hours.
               </p>
             </motion.div>
 
