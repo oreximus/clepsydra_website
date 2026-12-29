@@ -1,53 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { portfolioCaseStudies } from "@/lib/portfolio-case-studies";
 import { solutions } from "@/lib/solutions";
-
-const featuredWork = [
-  {
-    slug: "orvops-hospital-management-system",
-    workflow: "Follow a patient from registration through ward admission and billing in one record.",
-  },
-  {
-    slug: "dabbik-mess-tiffin-management",
-    workflow: "See how meal check-ins feed kitchen counts, dispatch and member collections.",
-  },
-];
-
-export function FeaturedWork() {
-  return (
-    <section aria-labelledby="featured-work" className="bg-white py-14 md:py-20">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <h2 id="featured-work" className="mb-6 font-heading text-3xl font-bold text-brand-navy-deep md:text-4xl">
-          See our software in action
-        </h2>
-        <div className="grid gap-6 md:grid-cols-2">
-          {featuredWork.map(({ slug, workflow }) => {
-            const project = portfolioCaseStudies.find((study) => study.slug === slug);
-            if (!project) return null;
-            const image = project.images[0];
-
-            return (
-              <Link key={slug} href={`/portfolio/${slug}`} className="group overflow-hidden rounded-card border border-[#E5EAF4] bg-white shadow-brand-sm transition-shadow hover:shadow-brand-md">
-                <Image src={image.src} alt={image.alt} width={960} height={540} sizes="(max-width: 767px) 100vw, 50vw"
-                  className="aspect-video w-full border-b border-[#E5EAF4] bg-surface-off object-cover object-top" />
-                <div className="p-5 sm:p-6">
-                  <h3 className="font-heading text-xl font-semibold text-brand-navy-deep">{project.name}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{workflow}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-blue">
-                    Read case study <ArrowRight className="size-4 motion-safe:transition-transform group-hover:translate-x-1" />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export function SolutionLinks() {
   return (

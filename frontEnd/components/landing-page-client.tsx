@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { FeaturedWork, ProjectFaq, SolutionLinks } from "@/components/buyer-content";
+import { ProjectFaq, SolutionLinks } from "@/components/buyer-content";
 import { ProjectEnquiryButton } from "@/components/quote-modal";
 import { ContactForm } from "@/components/contact-form";
 import { ServiceQueryModal } from "@/components/service-query-modal";
@@ -292,8 +292,6 @@ export default function LandingPageClient() {
             </div>
           </div>
         </section>
-
-        <FeaturedWork />
 
         {/* ===== SERVICES SECTION ===== */}
         <section id="services" className="py-20 md:py-24 bg-surface-off">
