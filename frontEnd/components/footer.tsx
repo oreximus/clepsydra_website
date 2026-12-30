@@ -30,6 +30,7 @@ const company = [
   { label: "Portfolio", href: "/portfolio" },
   { label: "Use-case library", href: "/management-software#use-cases" },
   { label: "Blog", href: "/blog" },
+  { label: "Verify a Certificate", href: "/verify" },
   { label: "Free Technical Training in Indore", href: "/training/indore" },
   { label: "About Us", href: "/#about" },
   { label: "Explore", href: "/clepsydra_links" },

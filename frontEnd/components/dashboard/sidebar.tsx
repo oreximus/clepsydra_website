@@ -12,6 +12,7 @@ import {
   Newspaper,
   ExternalLink,
   Home,
+  BadgeCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -24,7 +25,11 @@ const links = [
 export function DashboardSidebar({ owner }: { owner: boolean }) {
   const pathname = usePathname();
 
-  const navigation = owner ? [...links, { href: "/dashboard/team", label: "Blog Team", icon: Users }] : links;
+  const navigation = owner ? [
+    ...links,
+    { href: "/dashboard/team", label: "Blog Team", icon: Users },
+    { href: "/dashboard/certificates", label: "Certificates", icon: BadgeCheck },
+  ] : links;
 
   return (
     <aside className="flex flex-col border-b border-[#E5EAF4] bg-white md:min-h-screen md:w-64 md:shrink-0 md:border-b-0 md:border-r">
