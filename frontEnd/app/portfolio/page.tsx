@@ -1,33 +1,53 @@
-import { SOCIAL_IMAGE } from "@/lib/site";
+import { SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
 import type { Metadata } from "next";
 import PortfolioPageClient from "./client";
+import { bugFixVideo } from "./bug-fix-video";
+
+const url = `${SITE_URL}/portfolio`;
+const title = "Software Portfolio & React and Next.js Bug Fixes";
+const description =
+  "Explore websites, web apps, and ERP case studies built by Clepsydra Technologies. Watch how we diagnose, fix, and verify bugs in existing React and Next.js apps.";
 
 export const metadata: Metadata = {
-  title: "Portfolio",
-  description:
-    "Explore our portfolio of live websites and platforms — TailsInfo, Trikal Security, Gulshan Khalkho Studio, Hotel The Mumbai Resort, Dabbik, Worm Cleaner, ORVOPS HMS and Clepsydra ERP — plus the solutions we build: e-commerce, SaaS dashboards, and corporate websites.",
+  title,
+  description,
   openGraph: {
-    title: "Portfolio — Clepsydra Technologies",
-    description:
-      "Websites and platforms built by Clepsydra Technologies: TailsInfo, Trikal Security, Gulshan Khalkho Studio, Hotel The Mumbai Resort, Dabbik, Worm Cleaner, ORVOPS HMS and Clepsydra ERP.",
-    url: "https://www.clepsydratechnologies.com/portfolio",
+    title: `${title} — Clepsydra Technologies`,
+    description,
+    url,
     siteName: "Clepsydra Technologies",
     type: "website",
     images: [SOCIAL_IMAGE],
     locale: "en_US",
   },
-  alternates: {
-    canonical: "https://www.clepsydratechnologies.com/portfolio",
-  },
+  alternates: { canonical: url },
   twitter: {
     card: "summary_large_image",
     images: [SOCIAL_IMAGE.url],
-    title: "Portfolio — Clepsydra Technologies",
-    description:
-      "Websites, platforms, and applications built by Clepsydra Technologies.",
+    title: `${title} — Clepsydra Technologies`,
+    description,
   },
 };
 
 export default function PortfolioPage() {
-  return <PortfolioPageClient />;
+  const video = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: bugFixVideo.name,
+    description: bugFixVideo.description,
+    thumbnailUrl: `${SITE_URL}${bugFixVideo.poster}`,
+    contentUrl: `${SITE_URL}${bugFixVideo.source}`,
+    uploadDate: "2026-12-30",
+    duration: "PT26S",
+    inLanguage: "en",
+    transcript: bugFixVideo.transcript.join(" "),
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(video).replace(/</g, "\\u003c") }} />
+      <PortfolioPageClient />
+    </>
+  );
 }

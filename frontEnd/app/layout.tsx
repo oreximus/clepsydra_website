@@ -1,6 +1,7 @@
 import type React from "react";
 import "@/styles/globals.css";
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
 import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
@@ -71,7 +72,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${plusJakartaSans.variable} ${inter.variable} font-body antialiased`}
+        className={`${plusJakartaSans.variable} ${inter.variable} ${GeistMono.variable} font-body antialiased`}
       >
         <NavigationProgress />
         <OrganizationJsonLd />

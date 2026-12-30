@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { InView } from "@/components/motion-primitives/in-view";
 import { Spotlight } from "@/components/motion-primitives/spotlight";
 import { Magnetic } from "@/components/motion-primitives/magnetic";
 
@@ -322,20 +321,28 @@ export function OrvopsShowcase({
   compactHeader?: boolean;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [screenIndex, setScreenIndex] = useState(0);
+  const [screenIndexes, setScreenIndexes] = useState<Record<string, number>>({});
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const prefersReduced = useReducedMotion();
   const baseId = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const lightboxTrigger = useRef<HTMLButtonElement | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
   const activeProduct = ORVOPS_PRODUCTS[activeIndex];
-  const activeScreen = activeProduct.screens[screenIndex] ?? activeProduct.screens[0];
-  const statusStyle = STATUS_STYLES[activeProduct.statusTone];
+  const activeScreenIndex = screenIndexes[activeProduct.slug] ?? 0;
+  const activeScreen =
+    activeProduct.screens[activeScreenIndex] ?? activeProduct.screens[0];
+
+  const selectScreen = (slug: string, index: number) =>
+    setScreenIndexes((previous) => ({ ...previous, [slug]: index }));
 
   const selectProduct = (index: number, scrollToStage = false) => {
     setActiveIndex(index);
-    setScreenIndex(0);
+    setScreenIndexes((previous) => ({
+      ...previous,
+      [ORVOPS_PRODUCTS[index].slug]: 0,
+    }));
     const tabEl = tabRefs.current[index];
     if (tabEl) {
       tabEl.scrollIntoView({
@@ -381,7 +388,7 @@ export function OrvopsShowcase({
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
         {/* ===== LUMINOUS CO-BRANDED OWNERSHIP HEADER ===== */}
         {!compactHeader && (
-          <InView className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 border-b border-[#E5EAF4]">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 border-b border-[#E5EAF4]">
             <div className="max-w-3xl">
               {/* Official ORVOPS Brand Lockup sitting naturally on Clepsydra white */}
               <div className="flex flex-wrap items-center gap-4 mb-6">
@@ -423,7 +430,7 @@ export function OrvopsShowcase({
               {showDedicatedPageLink && (
                 <Button asChild
                     variant="outline"
-                    className="h-11 px-5 rounded-button border-[#D0D7E6] bg-white text-brand-navy-deep hover:bg-surface-off hover:border-brand-blue/40 font-heading font-semibold text-sm transition-all duration-200"
+                    className="h-11 px-5 rounded-button border-[#D0D7E6] bg-white text-brand-navy-deep hover:bg-surface-off hover:border-brand-blue/40 font-heading font-semibold text-sm transition-all duration-200 active:scale-[0.98]"
                   ><Link href="/management-software">
                     Management Software
                     <ArrowRight className="ml-1.5 size-4 text-brand-blue" />
@@ -441,26 +448,26 @@ export function OrvopsShowcase({
               </Magnetic>
               <Button asChild
                   variant="outline"
-                  className="h-11 px-5 rounded-button border-[#D0D7E6] bg-white text-brand-navy-deep hover:bg-brand-navy-deep hover:text-white font-heading font-semibold text-sm transition-all duration-200"
+                  className="h-11 px-5 rounded-button border-[#D0D7E6] bg-white text-brand-navy-deep hover:bg-brand-navy-deep hover:text-white font-heading font-semibold text-sm transition-all duration-200 active:scale-[0.98]"
                 ><a
                 href="https://www.orvops.com/demo"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                  <Calendar className="mr-1.5 size-4 text-brand-blue group-hover:text-white" />
+                  <Calendar className="mr-1.5 size-4 text-brand-blue" />
                   Book Demo
                 </a></Button>
             </div>
-          </InView>
+          </div>
         )}
 
-        {/* ===== APPLE-STYLE LIGHT SEGMENTED PRODUCT SWITCHER (WAI-ARIA TABLIST) ===== */}
+        {/* ===== LIGHT SEGMENTED PRODUCT SWITCHER (WAI-ARIA TABLIST) ===== */}
         <div ref={stageRef} className={compactHeader ? "scroll-mt-24" : "mt-10 scroll-mt-24"}>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div
               role="tablist"
               aria-label="ORVOPS ERP and management software products"
-              className="inline-flex w-full sm:w-auto items-stretch gap-1 overflow-x-auto rounded-2xl bg-[#F2F5FA] p-1.5 border border-[#E5EAF4] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-[#E5EAF4] bg-[#F2F5FA] p-1.5 sm:inline-flex sm:w-auto sm:items-stretch"
             >
               {ORVOPS_PRODUCTS.map((product, index) => {
                 const Icon = product.icon;
@@ -476,11 +483,12 @@ export function OrvopsShowcase({
                     type="button"
                     role="tab"
                     id={`${baseId}-tab-${product.slug}`}
+                    aria-controls={`${baseId}-panel-${product.slug}`}
                     aria-selected={isSelected}
                     tabIndex={isSelected ? 0 : -1}
                     onClick={() => selectProduct(index)}
                     onKeyDown={(e) => handleTabKeyDown(e, index)}
-                    className={`relative flex-none min-w-[165px] sm:min-w-[185px] rounded-xl px-4 py-2.5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
+                    className={`relative min-w-0 sm:min-w-[185px] rounded-xl px-3 sm:px-4 py-2.5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
                       isSelected
                         ? "text-brand-navy-deep"
                         : "text-[#4B5563] hover:text-brand-navy-deep"
@@ -492,7 +500,7 @@ export function OrvopsShowcase({
                         transition={
                           prefersReduced
                             ? { duration: 0 }
-                            : { type: "spring", stiffness: 420, damping: 34 }
+                            : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
                         }
                         className="absolute inset-0 rounded-xl bg-white shadow-brand-sm ring-1 ring-[#0D1B3E]/[0.06]"
                         aria-hidden="true"
@@ -519,7 +527,8 @@ export function OrvopsShowcase({
                       <span className="min-w-0">
                         <span className="flex items-center gap-1.5">
                           <span className="font-heading text-sm font-semibold truncate">
-                            {product.name}
+                            <span className="sm:hidden">{product.shortName}</span>
+                            <span className="hidden sm:inline">{product.name}</span>
                           </span>
                           <span
                             className={`size-1.5 rounded-full shrink-0 ${dotClass}`}
@@ -549,232 +558,250 @@ export function OrvopsShowcase({
             )}
           </div>
 
-          {/* ===== LUMINOUS ARCHITECTURAL PRODUCT STAGE ===== */}
-          <div
-            role="tabpanel"
-            aria-labelledby={`${baseId}-tab-${activeProduct.slug}`}
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeProduct.slug}
-                initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                className="relative rounded-[24px] border border-[#E5EAF4] bg-white p-6 sm:p-8 lg:p-10 shadow-brand-lg overflow-hidden"
-              >
-                <Spotlight size={460} color="rgba(74, 157, 232, 0.11)" />
+          {/* ===== STACKED PRODUCT PANELS: tallest panel sets the height so switching never jumps ===== */}
+          <div className="grid">
+            {ORVOPS_PRODUCTS.map((product, index) => {
+              const isActive = index === activeIndex;
+              const productScreenIndex = screenIndexes[product.slug] ?? 0;
+              const screen = product.screens[productScreenIndex] ?? product.screens[0];
+              const tone = STATUS_STYLES[product.statusTone];
 
-                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                  {/* LEFT: Editorial Story, Hairline Metrics & Actions (5 cols) */}
-                  <div className="min-w-0 lg:col-span-5 flex flex-col">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-heading text-[11px] font-semibold ${statusStyle.pill}`}
-                      >
+              return (
+                <div
+                  key={product.slug}
+                  id={`${baseId}-panel-${product.slug}`}
+                  role="tabpanel"
+                  aria-labelledby={`${baseId}-tab-${product.slug}`}
+                  aria-hidden={isActive ? undefined : true}
+                  className={`col-start-1 row-start-1 relative rounded-[24px] border border-[#E5EAF4] bg-white p-6 sm:p-8 lg:p-10 shadow-brand-lg overflow-hidden transition-[opacity,transform,visibility] duration-200 ease-out ${
+                    isActive
+                      ? "visible opacity-100 translate-y-0"
+                      : "invisible opacity-0 translate-y-1.5 pointer-events-none"
+                  }`}
+                >
+                  <Spotlight size={460} color="rgba(74, 157, 232, 0.11)" />
+
+                  <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                    {/* LEFT: Editorial Story, Hairline Metrics & Actions (5 cols) */}
+                    <div className="min-w-0 lg:col-span-5 flex flex-col">
+                      <div className="flex flex-wrap items-center gap-2.5">
                         <span
-                          className={`size-1.5 rounded-full ${statusStyle.dot}`}
-                          aria-hidden="true"
-                        />
-                        {activeProduct.status}
-                      </span>
-                      <span className="font-body text-xs text-muted-foreground">
-                        {activeProduct.deploymentLabel}
-                      </span>
-                    </div>
-
-                    <p className="mt-5 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-brand-blue">
-                      {activeProduct.category}
-                    </p>
-
-                    <h2 className="mt-2 font-heading text-2xl sm:text-[2rem] font-bold tracking-[-0.025em] leading-[1.15] text-brand-navy-deep">
-                      {activeProduct.headline}
-                    </h2>
-
-                    <p className="mt-3.5 font-body text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
-                      {activeProduct.summary}
-                    </p>
-
-                    {/* Clean Hairline Architectural Metrics Strip */}
-                    <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
-                      {activeProduct.metrics.map((metric) => (
-                        <div
-                          key={metric.label}
-                          className="rounded-xl border border-[#E5EAF4] bg-surface-off/80 px-4 py-3"
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-heading text-[11px] font-semibold ${tone.pill}`}
                         >
-                          <div className="font-heading text-xl font-bold text-brand-navy-deep tabular-nums leading-none">
-                            {metric.value}
+                          <span
+                            className={`size-1.5 rounded-full ${tone.dot}`}
+                            aria-hidden="true"
+                          />
+                          {product.status}
+                        </span>
+                        <span className="font-body text-xs text-muted-foreground">
+                          {product.deploymentLabel}
+                        </span>
+                      </div>
+
+                      <p className="mt-5 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-brand-blue">
+                        {product.category}
+                      </p>
+
+                      <h2 className="mt-2 font-heading text-2xl sm:text-[2rem] font-bold tracking-[-0.025em] leading-[1.15] text-brand-navy-deep">
+                        {product.headline}
+                      </h2>
+
+                      <p className="mt-3.5 font-body text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
+                        {product.summary}
+                      </p>
+
+                      {/* Clean Hairline Architectural Metrics Strip */}
+                      <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
+                        {product.metrics.map((metric) => (
+                          <div
+                            key={metric.label}
+                            className="rounded-xl border border-[#E5EAF4] bg-surface-off/80 px-4 py-3"
+                          >
+                            <div className="font-heading text-xl font-bold text-brand-navy-deep tabular-nums leading-none">
+                              {metric.value}
+                            </div>
+                            <div className="mt-1 font-body text-xs text-muted-foreground">
+                              {metric.label}
+                            </div>
                           </div>
-                          <div className="mt-1 font-body text-xs text-muted-foreground">
-                            {metric.label}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
 
-                    {/* Core Capabilities */}
-                    <ul className="mt-6 space-y-2.5">
-                      {activeProduct.capabilities.map((cap) => (
-                        <li
-                          key={cap}
-                          className="flex items-start gap-2.5 font-body text-sm text-[#374151] leading-snug"
-                        >
-                          <span className="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full bg-[#EEF6FD] text-brand-blue">
-                            <Check className="size-3" aria-hidden="true" />
-                          </span>
-                          <span>{cap}</span>
-                        </li>
-                      ))}
-                    </ul>
+                      {/* Core Capabilities */}
+                      <ul className="mt-6 space-y-2.5">
+                        {product.capabilities.map((cap) => (
+                          <li
+                            key={cap}
+                            className="flex items-start gap-2.5 font-body text-sm text-[#374151] leading-snug"
+                          >
+                            <span className="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full bg-[#EEF6FD] text-brand-blue">
+                              <Check className="size-3" aria-hidden="true" />
+                            </span>
+                            <span>{cap}</span>
+                          </li>
+                        ))}
+                      </ul>
 
-                    {/* Product Actions */}
-                    <div className="mt-7 flex flex-wrap items-center gap-2.5">
-                      <Button asChild className="h-10 px-5 rounded-button bg-brand-gradient text-white font-heading text-xs sm:text-sm font-semibold shadow-brand-md hover:brightness-110 transition-all duration-200 active:scale-[0.98]"><a
-                        href={activeProduct.productPageUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                          Explore {activeProduct.shortName}
-                          <ArrowUpRight className="ml-1.5 size-4" />
-                        </a></Button>
-
-                      {activeProduct.liveUrl && (
-                        <Button asChild
-                            variant="outline"
-                            className="h-10 px-4 rounded-button border-[#D0D7E6] text-brand-navy-deep hover:bg-surface-off font-heading text-xs sm:text-sm font-semibold"
-                          ><a
-                          href={activeProduct.liveUrl}
+                      {/* Product Actions */}
+                      <div className="mt-7 flex flex-wrap items-center gap-2.5">
+                        <Button asChild className="h-10 px-5 rounded-button bg-brand-gradient text-white font-heading text-xs sm:text-sm font-semibold shadow-brand-md hover:brightness-110 transition-all duration-200 active:scale-[0.98]"><a
+                          href={product.productPageUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                            Live App
-                            <ExternalLink className="ml-1.5 size-3.5 text-brand-blue" />
+                            Explore {product.shortName}
+                            <ArrowUpRight className="ml-1.5 size-4" />
                           </a></Button>
-                      )}
 
-                      {onRequestErp && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => onRequestErp(activeProduct.name)}
-                          className="h-10 px-3.5 rounded-button text-brand-blue hover:text-brand-navy hover:bg-[#EEF6FD] font-heading text-xs sm:text-sm font-semibold"
-                        >
-                          Deploy for your team
-                        </Button>
-                      )}
+                        {product.liveUrl && (
+                          <Button asChild
+                              variant="outline"
+                              className="h-10 px-4 rounded-button border-[#D0D7E6] text-brand-navy-deep hover:bg-surface-off font-heading text-xs sm:text-sm font-semibold active:scale-[0.98]"
+                            ><a
+                            href={product.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                              Live App
+                              <ExternalLink className="ml-1.5 size-3.5 text-brand-blue" />
+                            </a></Button>
+                        )}
+
+                        {onRequestErp && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => onRequestErp(product.name)}
+                            className="h-10 px-3.5 rounded-button text-brand-blue hover:text-brand-navy hover:bg-[#EEF6FD] font-heading text-xs sm:text-sm font-semibold active:scale-[0.98]"
+                          >
+                            Deploy for your team
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
-                  {/* RIGHT: Luminous Apple-Style Product Frame Showcase (7 cols) */}
-                  <div className="lg:col-span-7">
-                    <div className="rounded-2xl bg-gradient-to-br from-[#F4F7FC] via-[#EEF4FB] to-[#E6EFFA] p-3 sm:p-5 border border-[#E5EAF4]">
-                      {/* Crisp Light macOS Browser Bezel */}
-                      <div className="rounded-xl overflow-hidden border border-[#D8E2F0] bg-white shadow-[0_22px_50px_-20px_rgba(13,27,62,0.22)]">
-                        <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-[#F8FAFD] border-b border-[#E5EAF4]">
-                          <div className="flex items-center gap-1.5">
-                            <span className="size-2.5 rounded-full bg-[#FF5F57]" />
-                            <span className="size-2.5 rounded-full bg-[#FEBC2E]" />
-                            <span className="size-2.5 rounded-full bg-[#28C840]" />
-                          </div>
-                          <div className="flex-1 max-w-xs mx-auto">
-                            <div className="flex items-center justify-center gap-1.5 rounded-md bg-white border border-[#E5EAF4] px-3 py-1 text-[11px] font-body text-muted-foreground truncate">
-                              <span
-                                className={`size-1.5 rounded-full shrink-0 ${statusStyle.dot}`}
-                                aria-hidden="true"
-                              />
-                              <span className="truncate">{activeProduct.windowUrl}</span>
+                    {/* RIGHT: Luminous Apple-Style Product Frame Showcase (7 cols) */}
+                    <div className="lg:col-span-7">
+                      <div className="rounded-2xl bg-gradient-to-br from-[#F4F7FC] via-[#EEF4FB] to-[#E6EFFA] p-3 sm:p-5 border border-[#E5EAF4]">
+                        {/* Crisp Light macOS Browser Bezel */}
+                        <div className="rounded-xl overflow-hidden border border-[#D8E2F0] bg-white shadow-[0_22px_50px_-20px_rgba(13,27,62,0.22)]">
+                          <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-[#F8FAFD] border-b border-[#E5EAF4]">
+                            <div className="flex items-center gap-1.5">
+                              <span className="size-2.5 rounded-full bg-[#FF5F57]" />
+                              <span className="size-2.5 rounded-full bg-[#FEBC2E]" />
+                              <span className="size-2.5 rounded-full bg-[#28C840]" />
                             </div>
+                            <div className="flex-1 max-w-xs mx-auto">
+                              <div className="flex items-center justify-center gap-1.5 rounded-md bg-white border border-[#E5EAF4] px-3 py-1 text-[11px] font-body text-muted-foreground truncate">
+                                <span
+                                  className={`size-1.5 rounded-full shrink-0 ${tone.dot}`}
+                                  aria-hidden="true"
+                                />
+                                <span className="truncate">{product.windowUrl}</span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                if (!isActive) return;
+                                lightboxTrigger.current = event.currentTarget;
+                                setLightboxOpen(true);
+                              }}
+                              aria-label={`Inspect ${product.name} ${screen.label} full screen`}
+                              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-heading font-semibold text-brand-navy hover:bg-[#EEF6FD] hover:text-brand-blue transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+                            >
+                              <Maximize2 className="size-3.5" aria-hidden="true" />
+                              <span className="hidden sm:inline">Expand</span>
+                            </button>
                           </div>
+
                           <button
                             type="button"
-                            onClick={() => setLightboxOpen(true)}
-                            aria-label={`Inspect ${activeProduct.name} ${activeScreen.label} full screen`}
-                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-heading font-semibold text-brand-navy hover:bg-[#EEF6FD] hover:text-brand-blue transition-colors"
+                            onClick={(event) => {
+                              if (!isActive) return;
+                              lightboxTrigger.current = event.currentTarget;
+                              setLightboxOpen(true);
+                            }}
+                            aria-label={`Open full-size screenshot of ${product.name} — ${screen.label}`}
+                            className="group relative block w-full aspect-[16/10] bg-[#F7F9FC] overflow-hidden text-left cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue"
                           >
-                            <Maximize2 className="size-3.5" aria-hidden="true" />
-                            <span className="hidden sm:inline">Expand</span>
+                            <div className="relative size-full">
+                              <AnimatePresence initial={false}>
+                                <motion.div
+                                  key={screen.src}
+                                  initial={prefersReduced ? false : { opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                  exit={prefersReduced ? undefined : { opacity: 0 }}
+                                  transition={{ duration: 0.18, ease: "easeOut" }}
+                                  className="absolute inset-0"
+                                >
+                                  <Image
+                                    src={screen.src}
+                                    alt={screen.alt}
+                                    fill
+                                    sizes="(max-width: 1024px) 100vw, 680px"
+                                    className={
+                                      screen.phone
+                                        ? "object-contain p-4 bg-gradient-to-br from-[#F4F7FC] to-[#E6EFFA]"
+                                        : "object-cover object-top"
+                                    }
+                                  />
+                                </motion.div>
+                              </AnimatePresence>
+                            </div>
+
+                            {/* Floating iPhone Bezel Overlay for Dabbik main console */}
+                            {product.floatingMobileOverlay && productScreenIndex === 0 && (
+                              <div className="hidden sm:block absolute bottom-3 right-3 w-[108px] md:w-[120px] rounded-[18px] border-[4px] border-brand-navy-deep bg-brand-navy-deep shadow-brand-xl overflow-hidden transition-transform duration-300 group-hover:-translate-y-1">
+                                <Image
+                                  src={product.floatingMobileOverlay.src}
+                                  alt={product.floatingMobileOverlay.alt}
+                                  width={240}
+                                  height={520}
+                                  className="w-full h-auto"
+                                />
+                              </div>
+                            )}
+
+                            <span className="pointer-events-none absolute left-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-brand-navy-deep/90 backdrop-blur-sm px-3 py-1 font-heading text-[11px] font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                              <Maximize2 className="size-3" />
+                              Inspect screen
+                            </span>
                           </button>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => setLightboxOpen(true)}
-                          aria-label={`Open full-size screenshot of ${activeProduct.name} — ${activeScreen.label}`}
-                          className="group relative block w-full aspect-[16/10] bg-[#F7F9FC] overflow-hidden text-left cursor-zoom-in"
-                        >
-                          <AnimatePresence mode="wait">
-                            <motion.div
-                              key={activeScreen.src}
-                              initial={prefersReduced ? false : { opacity: 0, scale: 1.01 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              exit={prefersReduced ? undefined : { opacity: 0 }}
-                              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                              className="relative size-full"
-                            >
-                              <Image
-                                src={activeScreen.src}
-                                alt={activeScreen.alt}
-                                fill
-                                sizes="(max-width: 1024px) 100vw, 680px"
-                                className={
-                                  activeScreen.phone
-                                    ? "object-contain p-4 bg-gradient-to-br from-[#F4F7FC] to-[#E6EFFA]"
-                                    : "object-cover object-top"
-                                }
-                              />
-                            </motion.div>
-                          </AnimatePresence>
+                        {/* Screen Switcher Pills */}
+                        <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                          {product.screens.map((item, itemIndex) => {
+                            const selected = itemIndex === productScreenIndex;
+                            return (
+                              <button
+                                key={item.label}
+                                type="button"
+                                onClick={() => selectScreen(product.slug, itemIndex)}
+                                aria-pressed={selected}
+                                className={`rounded-full px-3.5 py-1.5 font-heading text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-1 active:scale-[0.97] ${
+                                  selected
+                                    ? "bg-brand-navy-deep text-white shadow-brand-sm"
+                                    : "bg-white/85 text-[#4B5563] border border-[#DCE4F2] hover:bg-white hover:text-brand-navy-deep"
+                                }`}
+                              >
+                                {item.label}
+                              </button>
+                            );
+                          })}
+                        </div>
 
-                          {/* Floating iPhone Bezel Overlay for Dabbik main console */}
-                          {activeProduct.floatingMobileOverlay && screenIndex === 0 && (
-                            <div className="hidden sm:block absolute bottom-3 right-3 w-[108px] md:w-[120px] rounded-[18px] border-[4px] border-brand-navy-deep bg-brand-navy-deep shadow-brand-xl overflow-hidden transition-transform duration-300 group-hover:-translate-y-1">
-                              <Image
-                                src={activeProduct.floatingMobileOverlay.src}
-                                alt={activeProduct.floatingMobileOverlay.alt}
-                                width={240}
-                                height={520}
-                                className="w-full h-auto"
-                              />
-                            </div>
-                          )}
-
-                          <span className="pointer-events-none absolute left-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-brand-navy-deep/90 backdrop-blur-sm px-3 py-1 font-heading text-[11px] font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Maximize2 className="size-3" />
-                            Inspect screen
-                          </span>
-                        </button>
+                        <p className="mt-3 font-body text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                          {screen.caption}
+                        </p>
                       </div>
-
-                      {/* Screen Switcher Pills */}
-                      <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                        {activeProduct.screens.map((screen, idx) => {
-                          const selected = idx === screenIndex;
-                          return (
-                            <button
-                              key={screen.label}
-                              type="button"
-                              onClick={() => setScreenIndex(idx)}
-                              aria-pressed={selected}
-                              className={`rounded-full px-3.5 py-1.5 font-heading text-xs font-semibold transition-all duration-200 ${
-                                selected
-                                  ? "bg-brand-navy-deep text-white shadow-brand-sm"
-                                  : "bg-white/85 text-[#4B5563] border border-[#DCE4F2] hover:bg-white hover:text-brand-navy-deep"
-                              }`}
-                            >
-                              {screen.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <p className="mt-3 font-body text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                        {activeScreen.caption}
-                      </p>
                     </div>
                   </div>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+              );
+            })}
           </div>
         </div>
 
@@ -798,7 +825,7 @@ export function OrvopsShowcase({
                   <button
                     type="button"
                     onClick={() => selectProduct(index, true)}
-                    className="flex items-center gap-2.5 text-left min-w-0 focus-visible:outline-none focus-visible:underline"
+                    className="flex items-center gap-2.5 text-left min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
                   >
                     <span
                       className={`flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
@@ -823,7 +850,7 @@ export function OrvopsShowcase({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Open ${product.name} on orvops.com`}
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#E5EAF4] text-muted-foreground hover:text-brand-blue hover:border-brand-blue/40 hover:bg-[#EEF6FD] transition-colors"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#E5EAF4] text-muted-foreground hover:text-brand-blue hover:border-brand-blue/40 hover:bg-[#EEF6FD] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                   >
                     <ArrowUpRight className="size-3.5" />
                   </a>
@@ -832,7 +859,7 @@ export function OrvopsShowcase({
                 <button
                   type="button"
                   onClick={() => selectProduct(index, true)}
-                  className="block w-full text-left"
+                  className="block w-full text-left rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#E5EAF4] bg-[#F7F9FC]">
                     <Image
@@ -902,6 +929,12 @@ export function OrvopsShowcase({
         <DialogContent
           className="max-w-6xl p-0 gap-0 overflow-hidden bg-white"
           aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            const trigger = lightboxTrigger.current;
+            if (!trigger?.isConnected) return;
+            event.preventDefault();
+            trigger.focus();
+          }}
         >
           <div className="flex items-center gap-3 px-5 py-3.5 pr-14 border-b border-[#E5EAF4]">
             <DialogTitle className="font-heading text-sm font-semibold text-brand-navy-deep truncate">
@@ -935,9 +968,9 @@ export function OrvopsShowcase({
                 <button
                   key={s.label}
                   type="button"
-                  onClick={() => setScreenIndex(idx)}
-                  className={`rounded-full px-3 py-1 font-heading text-[11px] font-semibold transition-colors ${
-                    idx === screenIndex
+                  onClick={() => selectScreen(activeProduct.slug, idx)}
+                  className={`rounded-full px-3 py-1 font-heading text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
+                    idx === activeScreenIndex
                       ? "bg-brand-navy-deep text-white"
                       : "bg-white text-muted-foreground border border-[#E5EAF4] hover:text-brand-navy-deep"
                   }`}

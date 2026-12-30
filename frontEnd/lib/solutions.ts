@@ -1,4 +1,26 @@
-export const solutions = [
+import type { UseCaseProductSlug } from "@/lib/use-cases";
+
+export interface Solution {
+  slug: string;
+  sector: string;
+  title: string;
+  description: string;
+  problem: string;
+  workflow: { title: string; detail: string }[];
+  product: string;
+  storySlug: string;
+  useCaseProduct: UseCaseProductSlug;
+  implementation: { title: string; detail: string }[];
+  image: string;
+  imageAlt: string;
+  proofLabel: string;
+  proofHref: string;
+  demoLabel: string;
+  demoHref: string;
+  faq: { question: string; answer: string };
+}
+
+export const solutions: Solution[] = [
   {
     slug: "hospital-operations",
     sector: "Hospitals & Clinics",
@@ -11,6 +33,14 @@ export const solutions = [
       { title: "Close the visit", detail: "Bring charges, insurance and billing together at discharge, with permissions for each role." },
     ],
     product: "ORVOPS HMS",
+    storySlug: "orvops-hospital-management-system",
+    useCaseProduct: "hms",
+    implementation: [
+      { title: "Import existing records", detail: "Bring patient registration and existing master data across in a format you can check before go-live. Passwords and private clinical notes stay out of shared files." },
+      { title: "Start with one team or location", detail: "Go live with registration, OPD or one ward first, then add diagnostics, pharmacy and billing once the team is comfortable." },
+      { title: "Train staff on the new workflow", detail: "Role-based sessions for front desk, nursing, lab, pharmacy and billing using the screens each team will actually use." },
+      { title: "Support after launch", detail: "Direct access to the engineers who built ORVOPS HMS for fixes, workflow adjustments and new staff onboarding." },
+    ],
     image: "/images/orvops/hms/dashboard.webp",
     imageAlt: "ORVOPS HMS hospital operations dashboard",
     proofLabel: "Read the HMS case study",
@@ -34,6 +64,14 @@ export const solutions = [
       { title: "Dispatch and reconcile", detail: "Organize delivery batches and record collections against member accounts." },
     ],
     product: "Dabbik",
+    storySlug: "dabbik-mess-tiffin-management",
+    useCaseProduct: "dabbik",
+    implementation: [
+      { title: "Import existing records", detail: "Load active members, plans and remaining balances from your registers or spreadsheets, and check them against a sample before switching over." },
+      { title: "Start with one team or location", detail: "Run QR/PIN attendance and the kitchen display on one counter and meal first; add delivery batches and more kitchens as you go." },
+      { title: "Train staff on the new workflow", detail: "Short hands-on sessions for counter check-in, kitchen display, member plans and daily collections." },
+      { title: "Support after launch", detail: "Direct engineering support for menu changes, plan adjustments and training new staff." },
+    ],
     image: "/images/orvops/dabbik/admin-dashboard.webp",
     imageAlt: "Dabbik owner dashboard showing daily meals and collections",
     proofLabel: "Read the Dabbik case study",
@@ -57,6 +95,14 @@ export const solutions = [
       { title: "Settle charges together", detail: "Use the booking folio to track room nights, dining, payments and billing." },
     ],
     product: "ORVOPS Hospitality",
+    storySlug: "hotel-the-mumbai-resort",
+    useCaseProduct: "hospitality",
+    implementation: [
+      { title: "Import existing records", detail: "Bring across the current room list, rate plans, guest history and staff records in a format you can verify before launch." },
+      { title: "Start with one team or location", detail: "Go live with the room board and front desk first, then add room QR dining, banquet bookings and payroll once reception is settled." },
+      { title: "Train staff on the new workflow", detail: "Role-based walkthroughs for reception, housekeeping, kitchen and accounts on the phones and desk they use daily." },
+      { title: "Support after launch", detail: "Direct access to the Clepsydra team for room and rate changes, folio corrections and follow-up training." },
+    ],
     image: "/images/orvops/hospitality/panel-room-board.webp",
     imageAlt: "ORVOPS Hospitality room and housekeeping board",
     proofLabel: "See Hotel The Mumbai Resort",

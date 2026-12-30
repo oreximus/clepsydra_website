@@ -1,11 +1,26 @@
 WEBVTT
 
-00:00:00.260 --> 00:00:03.640
+00:00:00.450 --> 00:00:03.350
 Got a bug in your React or Next.js app?
 
-00:00:04.150 --> 00:00:08.470
-We’ll reproduce it, fix the cause,
-and test the affected flow.
+00:00:04.650 --> 00:00:07.270
+Clepsydra reproduces the issue,
 
-00:00:14.060 --> 00:00:16.250
-Send us the page and the steps to reproduce it.
+00:00:07.270 --> 00:00:10.200
+fixes the cause, and tests the affected flow.
+
+00:00:11.200 --> 00:00:13.500
+We build and maintain real web apps,
+
+00:00:13.500 --> 00:00:16.090
+including our own ERP platform.
+
+00:00:17.050 --> 00:00:20.460
+Send us the affected page and the steps
+to reproduce the bug.
+
+00:00:20.460 --> 00:00:22.400
+Our email is on screen.
+
+00:00:22.400 --> 00:00:26.000
+contact@clepsydratechnologies.com

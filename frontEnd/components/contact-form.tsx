@@ -13,17 +13,22 @@ const emptyFields = { name: "", email: "", phone: "", message: "" };
 export function ContactForm({
   initialIntent = "unsure",
   projectContext,
+  initialMessage,
   onClose,
   compact = false,
 }: {
   initialIntent?: EnquiryIntent;
   projectContext?: string;
+  initialMessage?: string;
   onClose?: () => void;
   compact?: boolean;
 }) {
   const id = useId();
   const [intent, setIntent] = useState(initialIntent);
-  const [fields, setFields] = useState(emptyFields);
+  const [fields, setFields] = useState(() => ({
+    ...emptyFields,
+    message: initialMessage ?? "",
+  }));
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const labelClass = "mb-2 block font-heading text-sm font-medium text-brand-navy-deep";
   const sending = status === "sending";

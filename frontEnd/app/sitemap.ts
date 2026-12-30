@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAllPublishedPosts } from "@/lib/db";
 import { solutions } from "@/lib/solutions";
 import { portfolioCaseStudies } from "@/lib/portfolio-case-studies";
+import { services } from "@/lib/services";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   staticPages.push(
     { url: `${baseUrl}/project-planning`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${baseUrl}/services`, changeFrequency: "monthly", priority: 0.85 },
+    ...services.map(({ slug }) => ({
+      url: `${baseUrl}/services/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     ...solutions.map(({ slug }) => ({
       url: `${baseUrl}/solutions/${slug}`,
       changeFrequency: "monthly" as const,

@@ -6,6 +6,8 @@ import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import { portfolioCaseStudies } from "@/lib/portfolio-case-studies";
+import { getClientStory } from "@/lib/client-stories";
+import { CaseStudyWalkthrough } from "@/components/case-study-walkthrough";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -21,6 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!project) return {};
 
   const url = `https://www.clepsydratechnologies.com/portfolio/${project.slug}`;
+  const story = getClientStory(project.slug);
   const title = `${project.name} | ${project.title} Case Study`;
 
   return {
@@ -49,6 +52,7 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
   if (!project) notFound();
 
   const url = `https://www.clepsydratechnologies.com/portfolio/${project.slug}`;
+  const story = getClientStory(project.slug);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -84,10 +88,14 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
         </section>
 
         <section className="mx-auto max-w-6xl px-6 py-12 md:py-16">
-          <figure className="overflow-hidden rounded-xl border border-[#E5EAF4] bg-surface-off shadow-brand-md">
-            <Image src={project.images[0].src} alt={project.images[0].alt} width={1440} height={900} className="h-auto w-full object-contain" priority />
-            <figcaption className="border-t border-[#E5EAF4] px-5 py-3 text-sm text-muted-foreground">{project.images[0].alt}</figcaption>
-          </figure>
+          {project.walkthrough?.length ? (
+            <CaseStudyWalkthrough steps={project.walkthrough} productName={project.name} />
+          ) : (
+            <figure className="overflow-hidden rounded-xl border border-[#E5EAF4] bg-surface-off shadow-brand-md">
+              <Image src={project.images[0].src} alt={project.images[0].alt} width={1440} height={900} className="h-auto w-full object-contain" priority />
+              <figcaption className="border-t border-[#E5EAF4] px-5 py-3 text-sm text-muted-foreground">{project.images[0].alt}</figcaption>
+            </figure>
+          )}
           <div className="mt-12 grid gap-10 md:grid-cols-2">
             <div>
               <h2 className="font-heading text-2xl font-bold text-brand-navy-deep">The challenge</h2>
@@ -98,6 +106,33 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
               <p className="mt-3 leading-relaxed text-muted-foreground">{project.implementation}</p>
             </div>
           </div>
+          {story && (
+            <section aria-labelledby="story-heading" className="mt-12 rounded-card border border-[#E5EAF4] bg-surface-off p-6 sm:p-8">
+              <p className="eyebrow">Client story</p>
+              <h2 id="story-heading" className="mt-3 font-heading text-2xl font-bold text-brand-navy-deep">
+                Before and today
+              </h2>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-[#E5EAF4] bg-white p-5">
+                  <h3 className="font-mono-ui text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Before</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#374151]">{story.before}</p>
+                </div>
+                <div className="rounded-xl border border-brand-blue/25 bg-white p-5">
+                  <h3 className="font-mono-ui text-[10px] uppercase tracking-[0.16em] text-brand-blue">Today</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#374151]">{story.after}</p>
+                </div>
+              </div>
+              <p className="mt-5 text-sm leading-relaxed text-brand-navy-deep">
+                <span className="font-semibold">{story.outcomeLabel}: </span>
+                {story.outcome}
+              </p>
+              {story.secondary && (
+                <Link href={story.secondary.href} className="mt-4 inline-flex items-center gap-1.5 font-heading text-sm font-semibold text-brand-blue hover:text-brand-navy hover:underline">
+                  {story.secondary.label} <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              )}
+            </section>
+          )}
           <h2 className="mt-12 font-heading text-2xl font-bold text-brand-navy-deep">Key workflows and features</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {project.features.map(({ title, detail }) => (
@@ -113,18 +148,6 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
               <li key={technology} className="rounded-full bg-[#EEF6FD] px-3 py-1.5 text-sm font-medium text-brand-navy">{technology}</li>
             ))}
           </ul>
-          {project.images.length > 1 && (
-            <div className="mt-12 grid items-start gap-6 md:grid-cols-2">
-              {project.images.slice(1).map(({ src, alt }) => (
-                <figure key={src} className="overflow-hidden rounded-xl border border-[#E5EAF4] bg-surface-off">
-                  <div className="flex min-h-64 items-center justify-center p-3">
-                    <Image src={src} alt={alt} width={900} height={640} className="max-h-[420px] w-full object-contain" />
-                  </div>
-                  <figcaption className="border-t border-[#E5EAF4] px-4 py-3 text-sm text-muted-foreground">{alt}</figcaption>
-                </figure>
-              ))}
-            </div>
-          )}
         </section>
         <section className="bg-surface-off px-6 py-14 text-center">
           <div className="mx-auto max-w-2xl">

@@ -13,12 +13,14 @@ export function QuoteModal({
   title = "Request a Quote",
   initialIntent = "build",
   projectContext,
+  initialMessage,
 }: {
   open: boolean;
   onClose: () => void;
   title?: string;
   initialIntent?: EnquiryIntent;
   projectContext?: string;
+  initialMessage?: string;
 }) {
   const trigger = useRef<HTMLElement | null>(null);
 
@@ -40,7 +42,15 @@ export function QuoteModal({
           <DialogTitle className="font-heading text-lg font-semibold text-brand-navy-deep">{title}</DialogTitle>
           <DialogDescription className="mt-1 text-xs">Tell us about your project and what you want to improve.</DialogDescription>
         </div>
-        {open && <ContactForm compact initialIntent={initialIntent} projectContext={projectContext} onClose={onClose} />}
+        {open && (
+          <ContactForm
+            compact
+            initialIntent={initialIntent}
+            projectContext={projectContext}
+            initialMessage={initialMessage}
+            onClose={onClose}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

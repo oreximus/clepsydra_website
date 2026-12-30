@@ -3,11 +3,13 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { ProjectEnquiryButton } from "@/components/quote-modal";
+import { GuidedProjectBrief } from "@/components/guided-project-brief";
 import { Button } from "@/components/ui/button";
 import { SITE_URL } from "@/lib/site";
+import { ClepsydraOrb } from "@/components/graphics/clepsydra-orb";
 
 export const metadata: Metadata = {
-  title: "Project Planning Guide | Clepsydra Technologies",
+  title: "Software Project Planning Guide",
   description: "Compare common software project scopes and download a brief to prepare for a technical enquiry.",
   alternates: { canonical: `${SITE_URL}/project-planning` },
 };
@@ -24,8 +26,10 @@ export default function ProjectPlanningPage() {
     <div className="min-h-screen bg-white">
       <Navbar />
       <main className="pt-16 md:pt-[72px]">
-        <section className="bg-hero-gradient px-6 py-16 text-white md:py-20">
-          <div className="mx-auto max-w-6xl">
+        <section className="relative overflow-hidden bg-hero-gradient px-6 py-16 text-white md:py-20">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-dark opacity-60 [mask-image:radial-gradient(ellipse_80%_90%_at_30%_40%,black,transparent)]" />
+          <ClepsydraOrb id="planning-orb" className="pointer-events-none absolute -right-24 top-1/2 hidden size-[460px] -translate-y-1/2 text-white/10 md:block" />
+          <div className="relative mx-auto max-w-6xl">
             <Link href="/#services" className="mb-8 inline-flex items-center gap-2 text-sm text-white/80 hover:text-white">
               <ArrowLeft className="size-4" /> Our services
             </Link>
@@ -33,18 +37,24 @@ export default function ProjectPlanningPage() {
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/80">
               See what goes into the scope, what a first milestone can look like, and what to bring to a technical conversation.
             </p>
-            <Button asChild className="mt-8 rounded-button bg-white font-semibold text-brand-navy-deep hover:bg-white/90">
-              <a href="/clepsydra-project-brief.txt" download>
-                Download the project brief <Download className="ml-2 size-4" />
-              </a>
-            </Button>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild className="rounded-button bg-white font-semibold text-brand-navy-deep hover:bg-white/90">
+                <a href="/clepsydra-project-brief.txt" download>
+                  Download the project brief <Download className="ml-2 size-4" />
+                </a>
+              </Button>
+              <Button asChild variant="outline" className="rounded-button border-white/30 bg-white/5 font-semibold text-white hover:bg-white/15 hover:text-white">
+                <a href="#guided-brief">Build a brief online</a>
+              </Button>
+            </div>
           </div>
         </section>
         <section className="mx-auto max-w-6xl px-6 py-12 md:py-16">
-          <h2 className="font-heading text-2xl font-bold text-brand-navy-deep">What fits your situation?</h2>
+          <GuidedProjectBrief />
+          <h2 className="mt-16 font-heading text-2xl font-bold text-brand-navy-deep">What fits your situation?</h2>
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             {projectTypes.map(({ title, first, scope }) => (
-              <article key={title} className="rounded-card border border-[#E5EAF4] bg-white p-6 shadow-brand-sm">
+              <article key={title} className="rounded-card border border-[#E5EAF4] bg-white p-6 shadow-brand-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-blue/30 hover:shadow-brand-md">
                 <h3 className="font-heading text-lg font-semibold text-brand-navy-deep">{title}</h3>
                 <dl className="mt-4 space-y-3 text-sm leading-relaxed">
                   <div>

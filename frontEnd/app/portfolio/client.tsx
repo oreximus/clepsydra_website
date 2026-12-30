@@ -15,16 +15,17 @@ import {
   ShoppingCart,
   BarChart,
   Briefcase,
-  Award,
-  Palette,
-  Codepen,
+  Check,
 } from "lucide-react";
 import { ProjectEnquiryButton } from "@/components/quote-modal";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/navbar";
 import { portfolioCaseStudies } from "@/lib/portfolio-case-studies";
-import Image from "next/image";
 import { PortfolioPreviewImage, LivePreviewModal } from "@/components/live-preview-modal";
+import { clientStories } from "@/lib/client-stories";
+import { ClientStoryCard } from "@/components/client-story-card";
+import { TestimonialStrip } from "@/components/testimonial-strip";
+import { bugFixVideo } from "./bug-fix-video";
 
 interface LiveProject {
   title: string;
@@ -48,10 +49,7 @@ interface DesignCategory {
   title: string;
   description: string;
   capabilities: string[];
-  gradient: string;
   icon: React.ReactNode;
-  showcaseLinks: { label: string; url: string; icon: React.ReactNode }[];
-  previewImage?: string;
 }
 
 const liveProjects: LiveProject[] = [
@@ -227,13 +225,7 @@ const designCategories: DesignCategory[] = [
       "Customer accounts & wishlists",
       "Admin dashboard with sales analytics",
     ],
-    gradient: "from-emerald-600 via-teal-500 to-cyan-500",
     icon: <ShoppingCart className="size-5" />,
-    previewImage: "/images/cat-ecommerce.jpg",
-    showcaseLinks: [
-      { label: "Awwwards — E-Commerce", url: "https://www.awwwards.com/websites/ecommerce/", icon: <Award className="size-3.5" /> },
-      { label: "Behance — E-Commerce UI", url: "https://www.behance.net/search/projects/ecommerce%20web%20design", icon: <Palette className="size-3.5" /> },
-    ],
   },
   {
     title: "SaaS & Data Dashboards",
@@ -246,13 +238,7 @@ const designCategories: DesignCategory[] = [
       "API development & third-party integrations",
       "Admin panels with analytics",
     ],
-    gradient: "from-violet-700 via-purple-600 to-indigo-500",
     icon: <BarChart className="size-5" />,
-    previewImage: "/images/cat-saas.jpg",
-    showcaseLinks: [
-      { label: "Awwwards — SaaS", url: "https://www.awwwards.com/websites/saas/", icon: <Award className="size-3.5" /> },
-      { label: "Dribbble — Dashboard UI", url: "https://dribbble.com/search/saas-dashboard", icon: <Codepen className="size-3.5" /> },
-    ],
   },
   {
     title: "Brand & Corporate Websites",
@@ -265,13 +251,7 @@ const designCategories: DesignCategory[] = [
       "SEO optimization & analytics",
       "Multilingual & accessibility support",
     ],
-    gradient: "from-blue-700 via-sky-600 to-cyan-500",
     icon: <Briefcase className="size-5" />,
-    previewImage: "/images/cat-corporate.jpg",
-    showcaseLinks: [
-      { label: "Awwwards — Corporate", url: "https://www.awwwards.com/websites/corporate/", icon: <Award className="size-3.5" /> },
-      { label: "Behance — Brand Sites", url: "https://www.behance.net/search/projects/corporate%20website", icon: <Palette className="size-3.5" /> },
-    ],
   },
 ];
 
@@ -282,13 +262,7 @@ function LiveProjectDetail({ project, index }: { project: LiveProject; index: nu
   const caseStudy = portfolioCaseStudies.find(({ name }) => name === project.title);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6 }}
-      className={`flex flex-col lg:flex-row gap-10 ${isReversed ? "lg:flex-row-reverse" : ""}`}
-    >
+    <div className={`flex flex-col lg:flex-row gap-10 ${isReversed ? "lg:flex-row-reverse" : ""}`}>
       {/* Preview */}
       <div className="flex-1 min-w-0">
         <div className="rounded-xl overflow-hidden bg-white shadow-brand-md border border-[#E5EAF4] hover:shadow-xl transition-shadow duration-300">
@@ -408,86 +382,39 @@ function LiveProjectDetail({ project, index }: { project: LiveProject; index: nu
       </div>
 
       <LivePreviewModal project={project} open={previewOpen} onOpenChange={setPreviewOpen} />
-    </motion.div>
+    </div>
   );
 }
 
 function CategoryCard({ category, index }: { category: DesignCategory; index: number }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="h-full"
-    >
-      <div className="rounded-xl overflow-hidden bg-white shadow-brand-sm border border-[#E5EAF4] hover:shadow-brand-md hover:-translate-y-0.5 transition-all duration-200 h-full flex flex-col">
-        <div className={`bg-gradient-to-br ${category.gradient} px-6 py-8 flex items-center gap-4`}>
-          <div className="size-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white shrink-0">
-            {category.icon}
-          </div>
-          <div>
-            <h3 className="font-heading text-lg font-bold text-white">{category.title}</h3>
-            <p className="font-body text-sm text-white/70">Design & Development</p>
-          </div>
-        </div>
-
-        {category.previewImage && (
-          <div className="relative aspect-[16/9] bg-[#FAFAFA] border-b border-[#E5EAF4] overflow-hidden">
-            <Image
-              src={category.previewImage}
-              alt={`${category.title} example`}
-              fill
-              className="object-contain p-1"
-              sizes="(max-width: 768px) 100vw, 33vw"
-            />
-          </div>
-        )}
-
-        <div className="p-6 flex flex-col flex-1">
-          <p className="font-body text-sm text-muted-foreground leading-relaxed mb-5">
-            {category.description}
-          </p>
-          <div className="space-y-2 mb-6 flex-1">
-            {category.capabilities.map((c) => (
-              <div key={c} className="flex items-start gap-2">
-                <div className="size-1.5 rounded-full bg-brand-sky mt-2 shrink-0" />
-                <span className="font-body text-sm text-brand-navy">{c}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Showcase reference links */}
-          <div className="mb-5 pt-4 border-t border-[#E5EAF4]">
-            <p className="font-body text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2.5">
-              Design References
-            </p>
-            <div className="flex flex-col gap-1.5">
-              {category.showcaseLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-body text-xs text-brand-blue hover:text-brand-navy transition-colors"
-                >
-                  {link.icon}
-                  {link.label}
-                  <ExternalLink className="size-3 shrink-0" />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <Button asChild
-              variant="outline"
-              className="rounded-button font-heading font-semibold w-full border-brand-navy-deep/20 text-brand-navy-deep hover:bg-brand-navy-deep hover:text-white"
-            ><Link href="/#contact">
-              Get a Similar Website
-            </Link></Button>
-        </div>
+    <article className="group flex h-full flex-col rounded-2xl border border-[#E3E9F3] bg-white p-6 shadow-brand-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-blue/35 hover:shadow-brand-md sm:p-7">
+      <div className="flex items-start justify-between">
+        <span className="flex size-11 items-center justify-center rounded-xl bg-[#EEF4FC] text-brand-blue ring-1 ring-inset ring-brand-blue/10 transition-colors duration-200 group-hover:bg-brand-blue group-hover:text-white">
+          {category.icon}
+        </span>
+        <span className="font-mono-ui text-[10px] uppercase tracking-[0.16em] text-muted-foreground/70">
+          {String(index + 1).padStart(2, "0")}
+        </span>
       </div>
-    </motion.div>
+      <h3 className="mt-5 font-heading text-lg font-bold text-brand-navy-deep">{category.title}</h3>
+      <p className="mt-2 font-body text-sm leading-relaxed text-muted-foreground">{category.description}</p>
+      <ul className="mt-5 flex-1 space-y-2.5 border-t border-[#EEF2F8] pt-5">
+        {category.capabilities.map((c) => (
+          <li key={c} className="flex items-start gap-2.5 font-body text-sm text-brand-navy">
+            <Check className="mt-0.5 size-4 shrink-0 text-brand-blue" aria-hidden="true" />
+            {c}
+          </li>
+        ))}
+      </ul>
+      <Button
+        asChild
+        variant="outline"
+        className="mt-6 w-full rounded-button border-[#D5DEEC] font-heading font-semibold text-brand-navy-deep hover:border-brand-navy-deep hover:bg-brand-navy-deep hover:text-white"
+      >
+        <Link href="/#contact">Get a Similar Website</Link>
+      </Button>
+    </article>
   );
 }
 
@@ -508,12 +435,7 @@ export default function PortfolioPageClient() {
               <ArrowLeft className="size-4" />
               Back to Home
             </Link>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="max-w-3xl"
-            >
+            <div className="max-w-3xl">
               <div className="section-label-light">
                 Our Portfolio
               </div>
@@ -527,7 +449,7 @@ export default function PortfolioPageClient() {
               <p className="font-body text-lg text-white/70 max-w-[600px]">
                 Websites and platforms we&apos;ve designed and delivered. Click any preview to open it larger, or head straight to the live site.
               </p>
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -540,24 +462,42 @@ export default function PortfolioPageClient() {
               <p className="mt-4 max-w-lg font-body text-lg text-muted-foreground">
                 Get one reproducible issue diagnosed and fixed. You receive the code change, notes on what we tested, and steps to verify the fix.
               </p>
-              <Button asChild className="mt-6 rounded-button bg-brand-gradient font-heading font-semibold text-white shadow-brand-md hover:brightness-110">
-                <a href="https://www.upwork.com/services/product/development-it-a-react-or-next-js-bug-diagnosed-fixed-and-tested-2135568170281252235">
-                  View the service on Upwork <ChevronRight className="ml-1 size-4" />
-                </a>
-              </Button>
+              <p className="mt-3 max-w-lg font-body text-sm leading-relaxed text-muted-foreground">
+                Share the affected page, what you expected to happen, and the steps to reproduce the issue.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <ProjectEnquiryButton
+                  intent="improve"
+                  projectContext="React and Next.js bug fix"
+                  className="rounded-button bg-brand-gradient font-heading font-semibold text-white shadow-brand-md hover:brightness-110"
+                >
+                  Contact Clepsydra
+                </ProjectEnquiryButton>
+                <Button asChild variant="outline" className="rounded-button">
+                  <a href={`mailto:${bugFixVideo.email}?subject=React%20or%20Next.js%20bug%20fix`}>Email us</a>
+                </Button>
+              </div>
             </div>
-            <video
-              aria-label="Overview of the React and Next.js bug-fix service"
-              className="aspect-video w-full rounded-xl bg-brand-navy-deep shadow-brand-md"
-              controls
-              playsInline
-              preload="none"
-              poster="/media/portfolio/react-nextjs-service.webp"
-            >
-              <source src="/media/portfolio/react-nextjs-service.mp4?v=voiceover" type="video/mp4" />
-              <track kind="captions" src="/media/portfolio/react-nextjs-service.en.vtt" srcLang="en" label="English" />
-              <a href="/media/portfolio/react-nextjs-service.mp4?v=voiceover">Download the service overview video</a>
-            </video>
+            <div className="min-w-0">
+              <video
+                aria-label={bugFixVideo.name}
+                className="aspect-video w-full rounded-xl bg-brand-navy-deep shadow-brand-md"
+                width={1920}
+                height={1080}
+                controls
+                playsInline
+                preload="none"
+                poster={bugFixVideo.poster}
+              >
+                <source src={bugFixVideo.source} type="video/mp4" />
+                <track kind="captions" src={bugFixVideo.captions} srcLang="en" label="English" />
+                <a href={bugFixVideo.source}>Download the service overview video</a>
+              </video>
+              <details className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                <summary className="w-fit cursor-pointer font-medium text-brand-navy-deep">Video transcript</summary>
+                <p className="mt-2">{bugFixVideo.transcript.join(" ")} Email {bugFixVideo.email}.</p>
+              </details>
+            </div>
           </div>
         </section>
 
@@ -605,6 +545,27 @@ export default function PortfolioPageClient() {
           </div>
         </section>
 
+        {/* Client stories with before/after proof */}
+        <section aria-labelledby="portfolio-stories" className="border-t border-[#E5EAF4] bg-white py-16 md:py-20">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8">
+            <div className="mb-10 max-w-2xl">
+              <div className="section-label">Client Stories</div>
+              <h2 id="portfolio-stories" className="mt-4 font-heading text-[2.25rem] font-bold leading-[1.1] text-brand-navy-deep md:text-[2.75rem]">
+                Before, today and what shipped
+              </h2>
+              <p className="mt-3 font-body text-base leading-relaxed text-muted-foreground md:text-lg">
+                Three workflows that moved out of notebooks, phone calls and separate records —
+                with the before-and-after picture in plain terms.
+              </p>
+            </div>
+            <div className="grid gap-5 lg:grid-cols-3">
+              {clientStories.map((story) => (
+                <ClientStoryCard key={story.slug} story={story} />
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Design Categories */}
         <section className="py-16 md:py-20 bg-surface-off">
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
@@ -617,10 +578,10 @@ export default function PortfolioPageClient() {
             >
               <div className="section-label">What We Can Build</div>
               <h2 className="font-heading text-[2.5rem] md:text-[3rem] font-bold text-brand-navy-deep mt-4 mb-4">
-                Solutions We Specialize In
+                Solutions we specialize in
               </h2>
               <p className="font-body text-lg text-muted-foreground max-w-[600px]">
-                Browse design references on Awwwards, Behance, and Dribbble to explore the quality and style we deliver.
+                The kinds of products we design and ship — each scoped to how your team actually works.
               </p>
             </motion.div>
 
@@ -629,6 +590,13 @@ export default function PortfolioPageClient() {
                 <CategoryCard key={category.title} category={category} index={i} />
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Testimonials */}
+        <section className="border-t border-[#E5EAF4] bg-surface-off py-16 md:py-20">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8">
+            <TestimonialStrip />
           </div>
         </section>
 

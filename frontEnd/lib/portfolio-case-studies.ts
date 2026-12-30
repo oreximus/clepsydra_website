@@ -1,3 +1,11 @@
+export interface CaseStudyWalkthroughStep {
+  label: string;
+  src: string;
+  alt: string;
+  caption: string;
+  fit?: "cover" | "contain";
+}
+
 export interface PortfolioCaseStudy {
   slug: string;
   name: string;
@@ -8,6 +16,7 @@ export interface PortfolioCaseStudy {
   features: { title: string; detail: string }[];
   technologies: string[];
   images: { src: string; alt: string }[];
+  walkthrough?: CaseStudyWalkthroughStep[];
   liveUrl: string;
   demoUrl: string;
 }
@@ -32,6 +41,32 @@ export const portfolioCaseStudies: PortfolioCaseStudy[] = [
       { src: "/images/orvops/dabbik/member-plans.webp", alt: "Dabbik mobile member meal plans" },
       { src: "/images/orvops/dabbik/kitchen-display.webp", alt: "Dabbik kitchen display interface" },
     ],
+    walkthrough: [
+      {
+        label: "Member joins a plan",
+        src: "/images/orvops/dabbik/member-plans.webp",
+        alt: "Dabbik member app showing an active meal plan and remaining meals",
+        caption:
+          "The member picks a plan in the app; remaining meals, paused days and receipts stay on one record.",
+        fit: "contain",
+      },
+      {
+        label: "Counter check-in",
+        src: "/images/orvops/dabbik/kitchen-display.webp",
+        alt: "Dabbik kitchen display showing live dish counts",
+        caption:
+          "A QR scan or 4-digit PIN records attendance and updates live dish tallies on the kitchen display.",
+        fit: "contain",
+      },
+      {
+        label: "Reconcile the day",
+        src: "/images/orvops/dabbik/admin-dashboard.webp",
+        alt: "Dabbik owner console showing thalis served, check-ins and collections",
+        caption:
+          "The owner console brings thalis served, check-ins, collections and expiring plans into one view.",
+        fit: "cover",
+      },
+    ],
     liveUrl: "https://dabbik.com/",
     demoUrl: "https://dabbik.com/for-business#demo",
   },
@@ -53,6 +88,32 @@ export const portfolioCaseStudies: PortfolioCaseStudy[] = [
       { src: "/images/orvops/hms/dashboard.webp", alt: "ORVOPS HMS hospital operations dashboard" },
       { src: "/images/orvops/hms/admission.webp", alt: "ORVOPS HMS admission and bed management workflow" },
       { src: "/images/orvops/hms/billing.webp", alt: "ORVOPS HMS billing and revenue interface" },
+    ],
+    walkthrough: [
+      {
+        label: "Register the patient",
+        src: "/images/orvops/hms/patient-record.webp",
+        alt: "ORVOPS HMS patient record with UHID and clinical timeline",
+        caption:
+          "Reception creates the patient record and UHID — the permanent key for visits, reports and bills.",
+        fit: "cover",
+      },
+      {
+        label: "Admit and assign a bed",
+        src: "/images/orvops/hms/admission.webp",
+        alt: "ORVOPS HMS admission screen showing bed allocation and transfer history",
+        caption:
+          "Admission records the bed allocation and each ward transfer as a timestamped row against that UHID.",
+        fit: "cover",
+      },
+      {
+        label: "Assemble the bill",
+        src: "/images/orvops/hms/billing.webp",
+        alt: "ORVOPS HMS billing screen with collections, receivables and approvals",
+        caption:
+          "Pharmacy, diagnostics and procedure charges pull into one bill at discharge with role-based approvals.",
+        fit: "cover",
+      },
     ],
     liveUrl: "https://www.orvops.com/products/hms",
     demoUrl: "https://www.orvops.com/demo?product=hms",

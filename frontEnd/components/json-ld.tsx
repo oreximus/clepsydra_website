@@ -1,9 +1,12 @@
+import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
+
 export function OrganizationJsonLd() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
     name: "Clepsydra Technologies",
-    url: "https://www.clepsydratechnologies.com",
+    url: SITE_URL,
     logo: "https://www.clepsydratechnologies.com/images/logo-icon-transparent.png",
     slogan: "Timeless Precision, Modern Solutions",
     description:
@@ -18,7 +21,7 @@ export function OrganizationJsonLd() {
     contactPoint: {
       "@type": "ContactPoint",
       telephone: "+91-9479946909",
-      email: "contact@clepsydratechnologies.com",
+      email: CONTACT_EMAIL,
       contactType: "customer service",
     },
     sameAs: [

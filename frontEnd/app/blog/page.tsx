@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/navbar";
 import { BlogCardGrid } from "@/components/blog-card-grid";
 import { BlogListingJsonLd } from "@/components/json-ld";
+import { UseCaseLibrary } from "@/components/use-case-library";
 import { getAllPublishedPosts } from "@/lib/db";
 import { readingMinutes, rowToBlogPost } from "@/lib/blog";
 
@@ -144,6 +145,22 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
             <PostList searchParams={await searchParams} />
           </Suspense>
         </div>
+
+        <section id="use-cases" className="mt-20 scroll-mt-24 border-t border-[#E5EAF4] bg-surface-off py-16 md:py-20">
+          <div className="mx-auto max-w-6xl px-6 lg:px-8">
+            <div className="mb-8 max-w-2xl">
+              <p className="eyebrow">Use-case library</p>
+              <h2 className="mt-3 font-heading text-[2rem] font-bold leading-[1.1] tracking-[-0.025em] text-brand-navy-deep md:text-[2.5rem]">
+                Short, searchable workflows
+              </h2>
+              <p className="mt-3 font-body text-base leading-relaxed text-muted-foreground">
+                Quick examples of what teams run in ORVOPS HMS, Dabbik, Hospitality and StockLink —
+                each linked to the relevant demo and case study.
+              </p>
+            </div>
+            <UseCaseLibrary id="blog-use-case-list" />
+          </div>
+        </section>
       </main>
     </div>
   );

@@ -24,7 +24,8 @@ import { Navbar } from "@/components/navbar";
 import { OrvopsShowcase } from "@/components/orvops-showcase";
 import { ServiceQueryModal } from "@/components/service-query-modal";
 import { Button } from "@/components/ui/button";
-import { InView } from "@/components/motion-primitives/in-view";
+import { OrvopsComparison } from "@/components/orvops-comparison";
+import { UseCaseLibrary } from "@/components/use-case-library";
 
 const suiteQuickList = [
   {
@@ -163,12 +164,7 @@ export default function ManagementSoftwareClient() {
             </Link>
 
             <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-7"
-              >
+              <div className="lg:col-span-7">
                 <div className="section-label-light">
                   Owned by Clepsydra Technologies
                 </div>
@@ -206,7 +202,7 @@ export default function ManagementSoftwareClient() {
                     Request Deployment
                   </Button>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Right Column: Clean Glass Suite Directory Card */}
               <motion.div
@@ -272,12 +268,30 @@ export default function ManagementSoftwareClient() {
         {/* ===== INTERACTIVE ORVOPS PRODUCT STUDIO (LUMINOUS CLEPSYDRA WHITE) ===== */}
         <OrvopsShowcase onRequestErp={handleRequestErp} compactHeader />
 
+        <OrvopsComparison />
+
+        <section id="use-cases" className="scroll-mt-24 border-t border-[#E5EAF4] bg-surface-off py-20 md:py-24">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8">
+            <div className="max-w-3xl mb-8">
+              <p className="eyebrow">Use-case library</p>
+              <h2 className="mt-3 font-heading text-[2rem] font-bold leading-[1.1] tracking-[-0.025em] text-brand-navy-deep md:text-[2.5rem]">
+                Short examples of how teams use ORVOPS
+              </h2>
+              <p className="mt-3 font-body text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Search by task or filter by product. Each example shows the steps and links to the
+                product demo plus a related case study or rollout guide.
+              </p>
+            </div>
+            <UseCaseLibrary id="use-case-list" />
+          </div>
+        </section>
+
         <SolutionLinks />
 
         {/* ===== INDUSTRY VERTICALS & MODULE MATRIX (2x2 SYMMETRIC GRID ON ICE SURFACE) ===== */}
         <section className="py-20 md:py-24 bg-surface-off border-t border-[#E5EAF4]">
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <InView className="flex flex-col items-center text-center mb-14">
+            <div className="flex flex-col items-center text-center mb-14">
               <div className="section-label">Management Software Breakdown</div>
               <h2 className="font-heading text-[2.25rem] md:text-[2.85rem] font-bold text-brand-navy-deep mt-4 mb-4">
                 Built for Real Daily Operations
@@ -286,13 +300,13 @@ export default function ManagementSoftwareClient() {
                 Every ORVOPS platform is owned, engineered, and supported directly by Clepsydra Technologies —
                 ready to deploy out of the box or customize to your workflows.
               </p>
-            </InView>
+            </div>
 
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-              {verticals.map((v, idx) => {
+              {verticals.map((v) => {
                 const Icon = v.icon;
                 return (
-                  <InView key={v.name} delay={idx * 0.06} className="h-full min-w-0">
+                  <div key={v.name} className="h-full min-w-0">
                     <div className="h-full rounded-2xl border border-[#E5EAF4] bg-white p-7 shadow-brand-sm hover:shadow-brand-md transition-all duration-200 flex flex-col">
                       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
                         <div className="flex items-center gap-3.5 min-w-0">
@@ -365,7 +379,7 @@ export default function ManagementSoftwareClient() {
                         </Button>
                       </div>
                     </div>
-                  </InView>
+                  </div>
                 );
               })}
             </div>
