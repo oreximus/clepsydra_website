@@ -10,8 +10,8 @@ export const bugFixVideo = {
   email: CONTACT_EMAIL,
   transcript: [
     "Got a bug in your React or Next.js app?",
-    "Clepsydra reproduces the issue, fixes the cause, and tests the affected flow.",
-    "We build and maintain real web apps, including our own ERP platform.",
+    "We’ll reproduce the problem, fix the cause, and test that the affected flow works.",
+    "We build and maintain web apps, including our own ERP platform.",
     "Send us the affected page and the steps to reproduce the bug. Our email is on screen.",
   ],
 };
