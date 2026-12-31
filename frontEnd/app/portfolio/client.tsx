@@ -622,9 +622,9 @@ export default function PortfolioPageClient() {
                 <Button asChild
                     variant="outline"
                     className="rounded-button font-heading font-semibold h-12 px-8 text-base"
-                  ><Link href="/">
-                    Learn More About Us
-                  </Link></Button>
+                  >
+                    <a href="tel:+919479946909">Call +91 94799 46909</a>
+                  </Button>
               </div>
             </motion.div>
           </div>
