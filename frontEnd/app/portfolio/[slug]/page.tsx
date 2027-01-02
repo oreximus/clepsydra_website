@@ -35,7 +35,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: project.description,
       url,
       type: "article",
-      images: [{ url: project.images[0].src, alt: project.images[0].alt }],
+      images: [{
+        url: project.images[0].src,
+        alt: project.images[0].alt,
+        width: project.images[0].width,
+        height: project.images[0].height,
+      }],
     },
     twitter: {
       card: "summary_large_image",
@@ -96,7 +101,7 @@ export default async function PortfolioCaseStudyPage({ params }: PageProps) {
             <CaseStudyWalkthrough steps={project.walkthrough} productName={project.name} />
           ) : (
             <figure className="overflow-hidden rounded-xl border border-[#E5EAF4] bg-surface-off shadow-brand-md">
-              <Image src={project.images[0].src} alt={project.images[0].alt} width={1440} height={900} className="h-auto w-full object-contain" priority />
+              <Image src={project.images[0].src} alt={project.images[0].alt} width={project.images[0].width ?? 1440} height={project.images[0].height ?? 900} className="h-auto w-full object-contain" priority />
               <figcaption className="border-t border-[#E5EAF4] px-5 py-3 text-sm text-muted-foreground">{project.images[0].alt}</figcaption>
             </figure>
           )}

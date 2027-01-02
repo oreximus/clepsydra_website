@@ -59,7 +59,7 @@ const liveProjects: LiveProject[] = [
     description:
       "A responsive website for Bright Institute of Computer Education in Nahargarh, Mandsaur. Prospective students can compare DCA and PGDCA, find university association documents, and reach the admissions office directly.",
     url: "https://www.newbright.in/",
-    screenshot: "/images/portfolio/bright-institute.webp",
+    screenshot: "/images/portfolio/bright-institute-homepage.webp",
     tech: ["Astro", "TypeScript", "Vercel", "Local SEO", "WhatsApp Enquiries"],
     gradient: "from-slate-900 via-blue-900 to-teal-700",
     accent: "#0F766E",

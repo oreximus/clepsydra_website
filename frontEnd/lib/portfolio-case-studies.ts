@@ -17,7 +17,7 @@ export interface PortfolioCaseStudy {
   implementation: string;
   features: { title: string; detail: string }[];
   technologies: string[];
-  images: { src: string; alt: string }[];
+  images: { src: string; alt: string; width?: number; height?: number }[];
   walkthrough?: CaseStudyWalkthroughStep[];
   liveUrl: string;
   demoUrl?: string;
@@ -40,7 +40,12 @@ export const portfolioCaseStudies: PortfolioCaseStudy[] = [
     ],
     technologies: ["Astro", "TypeScript", "GitHub", "Vercel"],
     images: [
-      { src: "/images/portfolio/bright-institute.webp", alt: "Bright Institute of Computer Education website artwork with a photo of the Nahargarh entrance" },
+      {
+        src: "/images/portfolio/bright-institute-homepage.webp",
+        alt: "Bright Institute of Computer Education homepage with programme and admissions links alongside a classroom illustration",
+        width: 1440,
+        height: 810,
+      },
     ],
     liveUrl: "https://www.newbright.in/",
     sources: [
