@@ -11,6 +11,8 @@ export interface PortfolioCaseStudy {
   name: string;
   title: string;
   description: string;
+  category?: string;
+  sources?: { label: string; url: string }[];
   challenge: string;
   implementation: string;
   features: { title: string; detail: string }[];
@@ -18,10 +20,35 @@ export interface PortfolioCaseStudy {
   images: { src: string; alt: string }[];
   walkthrough?: CaseStudyWalkthroughStep[];
   liveUrl: string;
-  demoUrl: string;
+  demoUrl?: string;
 }
 
 export const portfolioCaseStudies: PortfolioCaseStudy[] = [
+  {
+    slug: "bright-institute-website",
+    name: "Bright Institute of Computer Education",
+    title: "Institute website in Nahargarh, Mandsaur",
+    category: "Institute website",
+    description: "Clepsydra built a mobile-friendly website for Bright Institute of Computer Education in Nahargarh, with DCA and PGDCA information, university records and admissions enquiries.",
+    challenge: "Prospective students and their families needed one place to compare diploma eligibility, find the institute near Nahargarh Bus Stand and see which university association records were available.",
+    implementation: "We built a static Astro website with dedicated programme pages, date-labelled institutional records and direct contact paths. Students can use an on-device enquiry form to prepare a WhatsApp message, or call or email the institute.",
+    features: [
+      { title: "DCA and PGDCA comparison", detail: "Separate programme pages show duration and eligibility. DCA is for students after 10+2, and PGDCA is for graduates." },
+      { title: "University records", detail: "An affiliation page and mandatory disclosure index make published documents easy to find and show the academic session covered by each record." },
+      { title: "Admissions and directions", detail: "The site offers direct WhatsApp, phone and email enquiries, plus campus photos, the full Nahargarh address and map directions." },
+      { title: "Local SEO and AI search", detail: "Crawlable HTML groups programme answers, location and contact details under clear headings. Canonical URLs, an XML sitemap and organization structured data help search engines interpret the site." },
+    ],
+    technologies: ["Astro", "TypeScript", "GitHub", "Vercel"],
+    images: [
+      { src: "/images/portfolio/bright-institute.webp", alt: "Bright Institute of Computer Education website artwork with a photo of the Nahargarh entrance" },
+    ],
+    liveUrl: "https://www.newbright.in/",
+    sources: [
+      { label: "Compare DCA and PGDCA on the institute site", url: "https://www.newbright.in/courses/" },
+      { label: "View the institute’s published MCU association records", url: "https://www.newbright.in/affiliation/" },
+      { label: "Find admissions and contact details", url: "https://www.newbright.in/contact/" },
+    ],
+  },
   {
     slug: "dabbik-mess-tiffin-management",
     name: "Dabbik",

@@ -55,7 +55,7 @@ interface DesignCategory {
 const liveProjects: LiveProject[] = [
   {
     title: "Bright Institute of Computer Education",
-    tagline: "Institute website and admissions enquiries",
+    tagline: "Admissions and institutional information for Nahargarh, Mandsaur",
     description:
       "A responsive website for Bright Institute of Computer Education in Nahargarh, Mandsaur. Prospective students can compare DCA and PGDCA, find university association documents, and reach the admissions office directly.",
     url: "https://www.newbright.in/",
@@ -68,7 +68,7 @@ const liveProjects: LiveProject[] = [
       "Direct WhatsApp, phone and email enquiries",
       "Session-dated university association and disclosure documents",
       "Institute gallery, contact information and map directions",
-      "Static site with local search metadata and a sitemap",
+      "Local SEO and AI-search foundations with crawlable programme information",
     ],
   },
   {
@@ -319,6 +319,11 @@ function LiveProjectDetail({ project, index }: { project: LiveProject; index: nu
 
       {/* Info */}
       <div className="flex-1 min-w-0 flex flex-col justify-center">
+        {caseStudy?.category && (
+          <span className="mb-3 self-start rounded-full bg-[#EEF6FD] px-3 py-1 text-xs font-semibold text-brand-navy">
+            {caseStudy.category}
+          </span>
+        )}
         <h3 className="font-heading text-2xl md:text-3xl font-bold text-brand-navy-deep mb-1">
           {project.title}
         </h3>

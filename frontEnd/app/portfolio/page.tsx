@@ -6,7 +6,7 @@ import { bugFixVideo } from "./bug-fix-video";
 const url = `${SITE_URL}/portfolio`;
 const title = "Software Portfolio & React and Next.js Bug Fixes";
 const description =
-  "Explore websites, web apps, and ERP case studies built by Clepsydra Technologies. Watch how we diagnose, fix, and verify bugs in existing React and Next.js apps.";
+  "Explore institute websites, web apps and ERP case studies by Clepsydra Technologies, including Bright Institute of Computer Education in Nahargarh.";
 
 export const metadata: Metadata = {
   title,
