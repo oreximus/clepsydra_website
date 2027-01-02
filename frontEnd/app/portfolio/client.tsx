@@ -54,6 +54,24 @@ interface DesignCategory {
 
 const liveProjects: LiveProject[] = [
   {
+    title: "Bright Institute of Computer Education",
+    tagline: "Institute website and admissions enquiries",
+    description:
+      "A responsive website for Bright Institute of Computer Education in Nahargarh, Mandsaur. Prospective students can compare DCA and PGDCA, find university association documents, and reach the admissions office directly.",
+    url: "https://www.newbright.in/",
+    screenshot: "/images/portfolio/bright-institute.webp",
+    tech: ["Astro", "TypeScript", "Vercel", "Local SEO", "WhatsApp Enquiries"],
+    gradient: "from-slate-900 via-blue-900 to-teal-700",
+    accent: "#0F766E",
+    features: [
+      "Dedicated DCA and PGDCA pages with eligibility and duration",
+      "Direct WhatsApp, phone and email enquiries",
+      "Session-dated university association and disclosure documents",
+      "Institute gallery, contact information and map directions",
+      "Static site with local search metadata and a sitemap",
+    ],
+  },
+  {
     title: "TailsInfo",
     tagline: "Pet QR Digital Identity Platform",
     description:
